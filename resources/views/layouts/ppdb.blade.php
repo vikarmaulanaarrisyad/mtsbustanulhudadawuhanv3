@@ -95,8 +95,12 @@
                 <!-- Nav Links (Desktop) -->
                 @php
                     $finalYearStudent = \App\Models\Student::where('user_id', Auth::id())
-                        ->whereHas('classGroup', function($q) {
-                            $q->whereIn('class_level', [6, 9, 12]);
+                        ->where(function($query) {
+                            $query->whereIn('current_class_level', [6, 9, 12])
+                                  ->orWhereHas('classGroup', function($q) {
+                                      $q->whereIn('class_level', [6, 9, 12])
+                                        ->orWhereIn('class_group', ['6', 'IX', 'XII', '9', '12']);
+                                  });
                         })->exists();
                 @endphp
                 <div class="hidden md:flex items-center space-x-8">

@@ -148,8 +148,8 @@
                     </a>
                 </li>
                 @else
-                <li class="nav-item {{ request()->is('academic/students*') || request()->is('alumni*') || request()->is('transfers*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->is('academic/students*') || request()->is('alumni*') || request()->is('transfers*') ? 'active' : '' }}">
+                <li class="nav-item {{ request()->is('academic/students*') || request()->is('alumni*') || request()->is('transfers*') || request()->is('graduations*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->is('academic/students*') || request()->is('alumni*') || request()->is('transfers*') || request()->is('graduations*') ? 'active' : '' }}">
                         <i class="nav-icon fas fa-user-graduate"></i>
                         <p>
                             Manajemen Siswa
@@ -181,6 +181,12 @@
                                 <p>Daftar Alumni</p>
                             </a>
                         </li>
+                        <li class="nav-item border-top mt-1 pt-1">
+                            <a href="{{ route('graduations.index') }}" class="nav-link {{ request()->is('graduations*') ? 'active' : '' }}">
+                                <i class="far fa-circle nav-icon text-success"></i>
+                                <p>Kelulusan Siswa</p>
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a href="{{ route('transfers.index') }}" class="nav-link {{ request()->is('transfers*') ? 'active' : '' }}">
                                 <i class="far fa-circle nav-icon text-danger"></i>
@@ -202,8 +208,8 @@
                     </a>
                 </li>
                 @else
-                <li class="nav-item {{ request()->is('academic/class-groups*') || request()->is('academic/academic-years*') || request()->is('subjects*') || request()->is('class-schedules*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->is('academic/class-groups*') || request()->is('academic/academic-years*') || request()->is('subjects*') || request()->is('class-schedules*') ? 'active' : '' }}">
+                <li class="nav-item {{ request()->is('academic/class-groups*') || request()->is('academic/academic-years*') || request()->is('subjects*') || request()->is('class-schedules*') || request()->is('promotions*') || request()->is('graduations*') ? 'menu-open' : '' }}">
+                    <a href="#" class="nav-link {{ request()->is('academic/class-groups*') || request()->is('academic/academic-years*') || request()->is('subjects*') || request()->is('class-schedules*') || request()->is('promotions*') || request()->is('graduations*') ? 'active' : '' }}">
                         <i class="nav-icon fas fa-school"></i>
                         <p>
                             Kurikulum & Kelas

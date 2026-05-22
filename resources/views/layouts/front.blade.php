@@ -1170,6 +1170,12 @@
                     {{-- Dynamic Menus --}}
                     @include('layouts.partials.frontend-menu', ['menus' => $menus])
 
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('public.graduation') }}">
+                            <i class="fas fa-graduation-cap d-lg-none mr-2"></i> Cek Kelulusan
+                        </a>
+                    </li>
+
                     {{-- Permanent: Login --}}
                     <li class="nav-item ml-lg-3">
                         <a class="nav-link btn btn-sm btn-outline-success px-4 rounded-pill font-weight-bold" href="{{ url('/login') }}">

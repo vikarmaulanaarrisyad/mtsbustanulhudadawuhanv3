@@ -386,7 +386,25 @@ class SiswaDashboardController extends Controller
             return redirect()->route('dashboard')->with('error', 'Profil Siswa tidak ditemukan. Mohon hubungi Administrator.');
         }
 
-        $level = $student->classGroup->class_level ?? 0;
+        $level = 0;
+        $classGroupLevel = $student->classGroup->class_level ?? 0;
+        $classGroupName = $student->classGroup->class_group ?? '';
+        $currentLevel = $student->current_class_level ?? 0;
+
+        if (in_array($classGroupLevel, [6, 9, 12])) {
+            $level = $classGroupLevel;
+        } elseif (in_array($currentLevel, [6, 9, 12])) {
+            $level = $currentLevel;
+        } elseif (in_array($classGroupName, ['6', 'IX', 'XII', '9', '12'])) {
+            if ($classGroupName === '6' || $classGroupName === '9' || $classGroupName === '12') {
+                $level = (int)$classGroupName;
+            } elseif ($classGroupName === 'IX') {
+                $level = 9;
+            } elseif ($classGroupName === 'XII') {
+                $level = 12;
+            }
+        }
+
         if (!in_array($level, [6, 9, 12])) {
             return redirect()->route('siswa.dashboard')->with('error', 'Fitur ini hanya tersedia untuk siswa tingkat akhir.');
         }
@@ -403,7 +421,25 @@ class SiswaDashboardController extends Controller
             return redirect()->route('dashboard')->with('error', 'Profil Siswa tidak ditemukan.');
         }
 
-        $level = $student->classGroup->class_level ?? 0;
+        $level = 0;
+        $classGroupLevel = $student->classGroup->class_level ?? 0;
+        $classGroupName = $student->classGroup->class_group ?? '';
+        $currentLevel = $student->current_class_level ?? 0;
+
+        if (in_array($classGroupLevel, [6, 9, 12])) {
+            $level = $classGroupLevel;
+        } elseif (in_array($currentLevel, [6, 9, 12])) {
+            $level = $currentLevel;
+        } elseif (in_array($classGroupName, ['6', 'IX', 'XII', '9', '12'])) {
+            if ($classGroupName === '6' || $classGroupName === '9' || $classGroupName === '12') {
+                $level = (int)$classGroupName;
+            } elseif ($classGroupName === 'IX') {
+                $level = 9;
+            } elseif ($classGroupName === 'XII') {
+                $level = 12;
+            }
+        }
+
         if (!in_array($level, [6, 9, 12])) {
             return redirect()->route('siswa.dashboard')->with('error', 'Fitur ini hanya tersedia untuk siswa tingkat akhir.');
         }

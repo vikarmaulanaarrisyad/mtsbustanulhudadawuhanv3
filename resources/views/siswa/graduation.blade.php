@@ -37,6 +37,17 @@
                 Pihak panitia kelulusan madrasah belum mengaktifkan atau merilis informasi kelulusan untuk jenjang kelas Anda. Silakan hubungi wali kelas atau cek kembali nanti.
             </p>
         </div>
+    @elseif(empty($setting->announcement_date))
+        <!-- STATE 1.5: ANNOUNCEMENT DATE NOT SET -->
+        <div class="bg-white rounded-[3rem] p-10 border border-slate-100 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.05)] text-center animate-fade-in">
+            <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-amber-100 shadow-inner">
+                <i class="fas fa-calendar-times text-xl"></i>
+            </div>
+            <h3 class="text-2xl font-black text-slate-800 mb-2">Jadwal Rilis Belum Ditentukan</h3>
+            <p class="text-sm text-slate-400 font-medium max-w-md mx-auto mb-0 leading-relaxed">
+                Pihak madrasah belum menetapkan tanggal resmi rilis pengumuman kelulusan untuk jenjang kelas Anda. Silakan hubungi wali kelas Anda untuk info lebih lanjut.
+            </p>
+        </div>
     @elseif(now()->lt($setting->announcement_date))
         <!-- STATE 2: COUNTDOWN ACTIVE -->
         <div class="bg-white rounded-[3rem] p-10 border border-slate-100 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.05)] text-center animate-fade-in">

@@ -239,7 +239,16 @@
                             <div class="tool-icon"><i class="fas fa-piggy-bank"></i></div>
                             <span class="tool-label">Tabungan</span>
                         </a>
-                        @if(in_array($student->classGroup->class_level ?? 0, [6, 9, 12]))
+                        @php
+                            $isFinalYear = false;
+                            $cgLevel = $student->classGroup->class_level ?? 0;
+                            $cgName = $student->classGroup->class_group ?? '';
+                            $currLvl = $student->current_class_level ?? 0;
+                            if (in_array($cgLevel, [6, 9, 12]) || in_array($currLvl, [6, 9, 12]) || in_array($cgName, ['6', 'IX', 'XII', '9', '12'])) {
+                                $isFinalYear = true;
+                            }
+                        @endphp
+                        @if($isFinalYear)
                         <a href="{{ route('siswa.graduation') }}" class="tool-btn bg-gradient-to-br from-indigo-600 to-purple-700">
                             <div class="tool-icon"><i class="fas fa-graduation-cap"></i></div>
                             <span class="tool-label">Kelulusan</span>
@@ -334,6 +343,9 @@
 
 @push('modals')
     @include('siswa.dashboard.modals')
+    <form id="logout-form-dashboard" action="{{ route('logout') }}" method="POST" style="display: none;">
+        @csrf
+    </form>
 @endpush
 
 <!-- STYLES (MATCHING TEACHER) -->

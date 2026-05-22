@@ -44,6 +44,7 @@ use App\Http\Controllers\{
     DutyLetterController,
     StudentPromotionController,
     StudentGraduationController,
+    PublicGraduationController,
     AttendanceSettingController,
     HolidayController,
     AttendanceReportController,
@@ -78,6 +79,11 @@ Route::get('/sw.js', [PwaController::class, 'serviceWorker']);
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 Route::get('/berita', [FrontController::class, 'berita'])->name('front.berita');
 Route::get('/prestasi', [FrontController::class, 'achievements'])->name('front.achievements');
+
+// Public Graduation Checker Routes
+Route::get('/cek-kelulusan', [PublicGraduationController::class, 'index'])->name('public.graduation');
+Route::post('/cek-kelulusan', [PublicGraduationController::class, 'check'])->name('public.graduation.check');
+Route::get('/cek-kelulusan/print-skl/{nisn}', [PublicGraduationController::class, 'printSKL'])->name('public.graduation.print-skl');
 
 // Route untuk postingan detail & komentar
 Route::get('/post/{slug}', [FrontController::class, 'show'])->name('front.post_show');
