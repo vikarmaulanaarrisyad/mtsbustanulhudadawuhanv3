@@ -139,7 +139,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: '{{ route('register') }}',
+                url: '{{ route('register', [], false) }}',
                 data: $('#registerForm').serialize(),
                 success: function(response) {
                     Swal.fire({
@@ -154,8 +154,12 @@
                 },
                 error: function(errors) {
                     // Handle the error response
-                    loopErrors(errors.responseJSON.errors);
-                    toastr.error(errors.responseJSON.message);
+                    if (errors.responseJSON) {
+                        loopErrors(errors.responseJSON.errors);
+                        toastr.error(errors.responseJSON.message || 'Terjadi kesalahan sistem.');
+                    } else {
+                        toastr.error('Tidak dapat terhubung ke server. Silahkan periksa koneksi internet Anda atau hubungi administrator.');
+                    }
                 },
                 complete: function() {
                     // Re-enable the button and hide the loading indicator
