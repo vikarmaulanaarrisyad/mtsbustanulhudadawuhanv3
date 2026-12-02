@@ -86,7 +86,7 @@ class FrontController extends Controller
             'teacher_count' => \App\Models\Teacher::count(),
             'student_count' => \App\Models\Student::where('is_active', true)->count(),
             'extracurricular_count' => $extracurriculars->count(),
-            'achievement_count' => $achievements->count(),
+            'achievement_count' => Achievement::count(),
         ];
 
         // 👉 Ambil FAQ
@@ -217,12 +217,22 @@ class FrontController extends Controller
         return view('front.berita.detail', compact('post', 'comments'));
     }
 
-    public function achievements()
+    public function achievements(Request $request)
     {
-        $achievements = Achievement::where('status', 'approved')
-            ->with(['student.classGroup', 'academicYear'])
-            ->latest('date')
-            ->paginate(12);
+        $query = Achievement::where('status', 'approved')
+            ->with(['student.classGroup', 'academicYear']);
+
+        if ($request->filled('academic_year')) {
+            $query->where('academic_year_id', $request->academic_year);
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        $achievements = $query->latest('date')
+            ->paginate(12)
+            ->withQueryString();
 
         $academicYears = AcademicYear::orderBy('academic_year', 'desc')->get();
         

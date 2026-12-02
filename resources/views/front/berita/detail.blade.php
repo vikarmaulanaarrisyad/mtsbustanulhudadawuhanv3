@@ -1,312 +1,166 @@
 @extends('layouts.front')
 
-@section('title', $post->post_title)
-
-@push('css')
-    <style>
-        .post-hero {
-            position: relative;
-            height: 500px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            overflow: hidden;
-        }
-
-        .post-hero::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.3));
-            z-index: 1;
-        }
-
-        .hero-bg-wrapper {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-        }
-
-        .hero-bg-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: blur(5px) scale(1.1);
-            opacity: 0.8;
-        }
-
-        .post-hero-content {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            max-width: 1000px;
-            padding: 0 20px;
-        }
-
-        .post-hero h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            margin-bottom: 25px;
-            text-shadow: 0 5px 20px rgba(0,0,0,0.4);
-            line-height: 1.2;
-        }
-
-        .breadcrumb-detail {
-            display: inline-flex;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            padding: 8px 25px;
-            border-radius: 50px;
-            margin-top: 15px;
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .breadcrumb-detail a, .breadcrumb-detail span {
-            color: #fff;
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        .post-main-container {
-            margin-top: -120px;
-            position: relative;
-            z-index: 10;
-        }
-
-        .post-main-card {
-            border-radius: 30px;
-            overflow: hidden;
-            border: none;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
-            background: #fff;
-        }
-
-        .post-featured-image {
-            width: 100%;
-            max-height: 550px;
-            object-fit: cover;
-            border-radius: 20px;
-            margin-bottom: 40px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
-        }
-
-        .post-content {
-            font-size: 1.25rem;
-            line-height: 2;
-            color: #2c3e50;
-            text-align: justify;
-        }
-
-        .post-content p {
-            margin-bottom: 30px;
-        }
-
-        .post-content img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 20px;
-            margin: 40px 0;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.1);
-        }
-
-        .post-meta-strip {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 25px;
-            padding: 20px 0;
-            border-bottom: 2px solid #f8f9fa;
-            margin-bottom: 45px;
-            justify-content: center;
-        }
-
-        .meta-box {
-            display: flex;
-            align-items: center;
-            font-size: 1rem;
-            color: #636e72;
-            font-weight: 500;
-        }
-
-        .meta-box i {
-            font-size: 1.2rem;
-            color: var(--primary-color);
-            margin-right: 10px;
-        }
-
-
-
-        /* Related Posts at Bottom */
-        .related-section {
-            background: #f8f9fa;
-            border-radius: 30px;
-            padding: 50px;
-            margin-top: 60px;
-        }
-
-        .related-card {
-            border-radius: 20px;
-            overflow: hidden;
-            border: none;
-            transition: 0.3s;
-            background: #fff;
-        }
-
-        .related-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
-        }
-
-        @media (max-width: 768px) {
-            .post-hero { height: 400px; }
-            .post-hero h1 { font-size: 2rem; }
-            .post-main-container { margin-top: -60px; }
-            .related-section { padding: 30px 20px; }
-        }
-    </style>
-@endpush
+@section('title', strip_tags($post->post_title))
 
 @section('content')
+    @php
+        $heroImg = $post->post_image ? Storage::url($post->post_image) : null;
+    @endphp
 
-
-    <div class="post-hero">
-        <div class="hero-bg-wrapper">
-            <img src="{{ Storage::url($post->post_image) }}" alt="{{ $post->post_title }}" class="hero-bg-img">
-        </div>
-        <div class="post-hero-content">
-            <h1 class="animate__animated animate__fadeInDown">{!! $post->post_title !!}</h1>
-            <div class="breadcrumb-detail animate__animated animate__fadeInUp">
-                <a href="{{ url('/') }}">Beranda</a>
-                <span class="mx-2"><i class="fa fa-chevron-right small opacity-50"></i></span>
+    <section class="page-hero {{ $heroImg ? 'page-hero-with-bg' : '' }}" @if($heroImg) style="background-image: url('{{ $heroImg }}');" @endif>
+        <div class="container page-hero-inner text-center">
+            <div class="hero-breadcrumb">
+                <a href="{{ url('/') }}"><i class="fas fa-home mr-1"></i> Beranda</a>
+                <span class="sep"><i class="fas fa-chevron-right"></i></span>
                 <a href="{{ route('front.berita') }}">Berita</a>
-                <span class="mx-2"><i class="fa fa-chevron-right small opacity-50"></i></span>
-                <span>Detail Berita</span>
+                <span class="sep"><i class="fas fa-chevron-right"></i></span>
+                <span class="current">Detail Artikel</span>
+            </div>
+
+            <div class="mx-auto" style="max-width: 860px;">
+                <h1 class="mb-3">{!! $post->post_title !!}</h1>
+                <div class="d-flex flex-wrap justify-content-center align-items-center small" style="gap: 18px; color: rgba(255,255,255,0.88);">
+                    <span><i class="fas fa-user-circle mr-1 text-warning"></i> {{ $post->user->name ?? 'Administrator' }}</span>
+                    <span><i class="far fa-calendar-alt mr-1 text-warning"></i> {{ $post->created_at->translatedFormat('d F Y') }}</span>
+                    <span><i class="far fa-clock mr-1 text-warning"></i> {{ $post->created_at->format('H:i') }} WIB</span>
+                </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <div class="container post-main-container mb-5">
+    <div class="container content-overlap-wrap">
         <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <div class="card post-main-card mb-5">
-                    <div class="card-body p-4 p-md-5">
-                        
-                        {{-- Meta Strip --}}
-                        <div class="post-meta-strip">
-                            <div class="meta-box"><i class="fa fa-user-circle"></i> {{ $post->user->name ?? 'Administrator' }}</div>
-                            <div class="meta-box"><i class="fa fa-calendar-day"></i> {{ $post->created_at->format('d F Y') }}</div>
-                            <div class="meta-box"><i class="fa fa-clock"></i> {{ $post->created_at->format('H:i') }} WIB</div>
-                            <div class="meta-box"><i class="fa fa-folder-open"></i> 
+            <div class="col-lg-9">
+                <article class="editorial-card mb-5">
+                    <div class="p-4 p-md-5">
+                        {{-- Category Badges --}}
+                        @if ($post->categories->isNotEmpty())
+                            <div class="d-flex flex-wrap align-items-center mb-4" style="gap: 8px;">
                                 @foreach ($post->categories as $cat)
-                                    <span class="badge badge-light px-3 py-2 ml-1" style="border-radius: 50px;">{{ $cat->category_name }}</span>
+                                    <span class="section-eyebrow mb-0">{{ $cat->category_name }}</span>
                                 @endforeach
                             </div>
+                        @endif
+
+                        {{-- Featured Image --}}
+                        @if ($post->post_image)
+                            <div class="mb-4 overflow-hidden" style="border-radius: 18px; border: 1px solid var(--border-color);">
+                                <img src="{{ Storage::url($post->post_image) }}"
+                                     alt="{{ strip_tags($post->post_title) }}"
+                                     class="w-100"
+                                     style="max-height: 480px; object-fit: cover; display: block;">
+                            </div>
+                        @endif
+
+                        {{-- Article Body --}}
+                        <div class="editorial-prose">
+                            {!! $post->post_content !!}
                         </div>
 
-                        {{-- Main Content --}}
-                        <div class="post-body">
-                            @if($post->post_image)
-                                <img src="{{ Storage::url($post->post_image) }}" class="post-featured-image" alt="Featured Image">
-                            @endif
-
-                            <div class="post-content">
-                                {!! $post->post_content !!}
+                        {{-- Share & Back Bar --}}
+                        <div class="mt-5 pt-4 border-top d-flex flex-wrap align-items-center justify-content-between" style="gap: 14px;">
+                            <div class="d-flex align-items-center" style="gap: 10px;">
+                                <span class="font-weight-bold small text-muted mr-1">Bagikan artikel:</span>
+                                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}"
+                                   target="_blank" rel="noopener"
+                                   class="btn btn-sm btn-outline-primary rounded-circle"
+                                   style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"
+                                   aria-label="Bagikan ke Facebook">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a href="https://api.whatsapp.com/send?text={{ urlencode(strip_tags($post->post_title) . ' - ' . url()->current()) }}"
+                                   target="_blank" rel="noopener"
+                                   class="btn btn-sm btn-outline-success rounded-circle"
+                                   style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"
+                                   aria-label="Bagikan ke WhatsApp">
+                                    <i class="fab fa-whatsapp"></i>
+                                </a>
                             </div>
-                        </div>
 
-                        <hr class="my-5 opacity-10">
-
-                        {{-- Footer Action --}}
-                        <div class="d-flex flex-wrap align-items-center justify-content-between bg-light p-4 rounded-xl">
-                            <div class="d-flex align-items-center mb-3 mb-md-0">
-                                <h6 class="font-weight-bold mb-0 mr-3 text-dark">Bagikan:</h6>
-                                <div class="share-buttons d-flex" style="gap: 10px;">
-                                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ url()->current() }}" target="_blank" class="btn btn-primary rounded-circle shadow-sm" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;"><i class="fab fa-facebook-f"></i></a>
-                                    <a href="https://api.whatsapp.com/send?text={{ url()->current() }}" target="_blank" class="btn btn-success rounded-circle shadow-sm" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;"><i class="fab fa-whatsapp"></i></a>
-                                </div>
-                            </div>
-                            <a href="{{ route('front.berita') }}" class="btn btn-success rounded-pill px-4 font-weight-bold shadow-sm">
-                                <i class="fa fa-arrow-left mr-2"></i> Kembali ke Berita
+                            <a href="{{ route('front.berita') }}" class="btn-brand-outline" style="padding: 8px 20px; font-size: 0.85rem;">
+                                <i class="fas fa-arrow-left"></i> Kembali ke Daftar Berita
                             </a>
                         </div>
 
                         {{-- Comments Section --}}
                         <div class="mt-5 pt-5 border-top">
-                            <div class="text-center mb-5">
-                                <h3 class="font-weight-bold text-dark"><i class="fa fa-comments text-success mr-2"></i> Diskusi & Komentar</h3>
-                                <p class="text-muted">Suarakan pendapat Anda mengenai berita ini</p>
-                            </div>
+                            <h4 class="font-weight-bold mb-1">
+                                <i class="far fa-comments mr-2" style="color: var(--brand-primary);"></i>Diskusi & Komentar
+                            </h4>
+                            <p class="text-muted small mb-4">Sampaikan tanggapan atau pertanyaan Anda terkait berita ini secara santun.</p>
 
-                            <div class="card border-0 bg-light rounded-xl mb-5 shadow-sm">
-                                <div class="card-body p-4">
-                                    <form action="{{ route('post.comment', $post->id) }}" method="POST">
-                                        @csrf
-                                        <div class="form-group mb-4">
-                                            <textarea name="comment" class="form-control border-0 shadow-sm p-4" rows="4" placeholder="Tulis komentar Anda di sini..." style="border-radius: 20px; font-size: 1.1rem;" required></textarea>
-                                        </div>
-                                        <div class="text-right">
-                                            <button type="submit" class="btn btn-success btn-lg rounded-pill px-5 shadow-sm font-weight-bold">
-                                                Kirim Komentar <i class="fa fa-paper-plane ml-2"></i>
-                                            </button>
-                                        </div>
-                                    </form>
+                            @if (session('success'))
+                                <div class="alert alert-success border-0 rounded-lg mb-4">
+                                    <i class="fas fa-check-circle mr-2"></i> {{ session('success') }}
                                 </div>
-                            </div>
+                            @endif
+
+                            <form action="{{ route('post.comment', $post->id) }}" method="POST" class="mb-5 p-4 rounded-lg" style="background: var(--surface-page); border: 1px solid var(--border-color);">
+                                @csrf
+                                <div class="form-group mb-3">
+                                    <label for="comment" class="small font-weight-bold text-dark">Tulis Komentar</label>
+                                    <textarea id="comment" name="comment" class="form-control form-control-modern" rows="3" placeholder="Tulis komentar Anda di sini..." required></textarea>
+                                </div>
+                                <div class="text-right">
+                                    <button type="submit" class="btn-brand" style="padding: 9px 22px; font-size: 0.88rem;">
+                                        <i class="fas fa-paper-plane"></i> Kirim Komentar
+                                    </button>
+                                </div>
+                            </form>
 
                             <div id="comment-list">
-                                @forelse($post->comments->sortByDesc('created_at')->take(15) as $comment)
-                                    <div class="d-flex mb-4 p-3 rounded-xl transition-all hover-bg-light">
-                                        <div class="comment-avatar mr-3 bg-success text-white shadow-sm" style="width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;">
-                                            {{ strtoupper(substr($comment->user->name ?? 'G', 0, 1)) }}
+                                @forelse ($post->comments->sortByDesc('created_at')->take(15) as $comment)
+                                    <div class="d-flex mb-3 pb-3 border-bottom" style="gap: 14px;">
+                                        <div class="author-avatar" style="width: 42px; height: 42px; font-size: 0.95rem;">
+                                            {{ strtoupper(substr($comment->user->name ?? 'P', 0, 1)) }}
                                         </div>
-                                        <div class="flex-grow-1 p-4 bg-white shadow-sm border border-light" style="border-radius: 0 25px 25px 25px;">
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <h6 class="font-weight-bold mb-0 text-dark">{{ $comment->user->name ?? 'Pengunjung' }}</h6>
-                                                <span class="badge badge-light text-muted font-weight-normal">{{ $comment->created_at->diffForHumans() }}</span>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-1">
+                                                <span class="font-weight-bold text-dark small">{{ $comment->user->name ?? 'Pengunjung' }}</span>
+                                                <small class="text-muted">{{ $comment->created_at->diffForHumans() }}</small>
                                             </div>
-                                            <p class="mb-0 text-secondary" style="font-size: 1.05rem;">{{ $comment->comment }}</p>
+                                            <p class="mb-0 text-secondary" style="font-size: 0.94rem;">{{ $comment->comment }}</p>
                                         </div>
                                     </div>
                                 @empty
-                                    <div class="text-center py-5 text-muted">
-                                        <div class="mb-3 opacity-20"><i class="fa fa-comment-dots fa-4x"></i></div>
-                                        <p class="font-italic">Belum ada komentar. Mari mulai diskusinya!</p>
+                                    <div class="text-center py-4 text-muted small">
+                                        <i class="far fa-comment-dots fa-2x mb-2 d-block opacity-50"></i>
+                                        Belum ada komentar. Jadilah yang pertama memberikan tanggapan.
                                     </div>
                                 @endforelse
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                {{-- Related Posts at Bottom --}}
-                <div class="related-section shadow-sm">
-                    <h4 class="font-weight-bold text-dark mb-4 border-left pl-3" style="border-width: 5px !important; border-color: var(--primary-color) !important;">Berita Terkait Lainnya</h4>
-                    <div class="row">
-                        @foreach($related ?? [] as $rel)
-                            <div class="col-md-4 mb-4">
-                                <a href="{{ route('front.post_show', $rel->post_slug) }}" class="text-decoration-none">
-                                    <div class="card related-card h-100">
-                                        <img src="{{ Storage::url($rel->post_image) }}" class="card-img-top" style="height: 150px; object-fit: cover;">
-                                        <div class="card-body p-3">
-                                            <h6 class="font-weight-bold text-dark mb-1" style="line-height: 1.4;">{{ Str::limit($rel->post_title, 50) }}</h6>
-                                            <small class="text-muted">{{ $rel->created_at->format('d M Y') }}</small>
+                {{-- Related Posts --}}
+                @if (($related ?? collect())->isNotEmpty())
+                    <div>
+                        <h4 class="font-weight-bold mb-4">Berita Terkait Lainnya</h4>
+                        <div class="row">
+                            @foreach ($related->take(3) as $rel)
+                                <div class="col-md-4 mb-4">
+                                    <article class="news-card">
+                                        <a href="{{ route('front.post_show', $rel->post_slug) }}" class="news-card-media d-block" style="height: 165px;">
+                                            <img src="{{ $rel->post_image ? Storage::url($rel->post_image) : asset('images/no-image.png') }}" alt="{{ $rel->post_title }}">
+                                        </a>
+                                        <div class="news-card-body p-3">
+                                            <small class="text-muted d-block mb-1">
+                                                <i class="far fa-calendar-alt mr-1"></i> {{ $rel->created_at->format('d M Y') }}
+                                            </small>
+                                            <h6 class="news-card-title mb-0" style="font-size: 0.94rem;">
+                                                <a href="{{ route('front.post_show', $rel->post_slug) }}">
+                                                    {{ Str::limit(strip_tags($rel->post_title), 58) }}
+                                                </a>
+                                            </h6>
                                         </div>
-                                    </div>
-                                </a>
-                            </div>
-                        @endforeach
+                                    </article>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
-                </div>
-
+                @endif
             </div>
         </div>
     </div>
 @endsection
-
-@push('scripts')
-    <script>
-    </script>
-@endpush

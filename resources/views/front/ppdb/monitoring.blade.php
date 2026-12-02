@@ -3,152 +3,173 @@
 @section('title', 'Monitoring Hasil Seleksi PPDB Real-Time')
 
 @push('css')
-    <meta http-equiv="refresh" content="60"> {{-- Refresh halaman setiap 60 detik --}}
+    <meta http-equiv="refresh" content="60">
     <style>
-        .monitoring-hero {
-            background: linear-gradient(135deg, #0b8c89, #14b8a6);
-            padding: 80px 0;
-            color: white;
-            text-align: center;
-            border-radius: 0 0 50px 50px;
-            margin-bottom: 50px;
-            box-shadow: 0 15px 30px rgba(11, 140, 137, 0.2);
-        }
-
-        .refresh-indicator {
+        .refresh-pill {
             display: inline-flex;
             align-items: center;
-            background: rgba(255,255,255,0.15);
-            backdrop-filter: blur(10px);
-            padding: 8px 20px;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            margin-top: 20px;
-            border: 1px solid rgba(255,255,255,0.2);
+            gap: 9px;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 7px 18px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-top: 16px;
         }
 
         .refresh-dot {
-            width: 10px;
-            height: 10px;
-            background: #4ade80;
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
-            margin-right: 10px;
+            background: #4ade80;
             box-shadow: 0 0 10px #4ade80;
-            animation: pulse 2s infinite;
+            animation: livePulse 2s infinite;
         }
 
-        @keyframes pulse {
+        @keyframes livePulse {
             0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.5); opacity: 0.5; }
+            50% { transform: scale(1.45); opacity: 0.55; }
             100% { transform: scale(1); opacity: 1; }
         }
 
-        .type-section {
-            background: white;
-            border-radius: 30px;
-            padding: 40px;
-            margin-bottom: 40px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
-            border: 1px solid #f0f0f0;
+        .monitoring-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-sm);
         }
 
-        .table-premium {
-            border-radius: 20px;
-            overflow: hidden;
-            border: none;
+        .quota-pill-box {
+            background: var(--brand-soft);
+            border: 1px solid var(--brand-soft-border);
+            border-left: 4px solid var(--brand-primary);
+            border-radius: 14px;
+            padding: 12px 18px;
+            display: inline-block;
+            text-align: left;
         }
 
-        .table-premium thead th {
-            background: #f8fafc;
-            border: none;
-            padding: 20px;
-            font-weight: 700;
-            color: #64748b;
+        .table-monitoring {
+            margin-bottom: 0;
+        }
+
+        .table-monitoring thead th {
+            background: var(--surface-page);
+            border-top: none;
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 16px;
+            font-size: 0.74rem;
+            font-weight: 800;
             text-transform: uppercase;
-            font-size: 0.8rem;
-            letter-spacing: 1px;
+            letter-spacing: 0.06em;
+            color: var(--ink-muted);
         }
 
-        .table-premium tbody td {
-            padding: 20px;
+        .table-monitoring tbody td {
+            padding: 15px 16px;
             vertical-align: middle;
-            border-top: 1px solid #f1f5f9;
+            border-top: 1px solid var(--border-light);
+            font-size: 0.92rem;
         }
 
         .rank-badge {
-            width: 40px;
-            height: 40px;
-            display: flex;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 12px;
             font-weight: 800;
-            font-size: 1.1rem;
+            font-size: 0.95rem;
         }
 
-        .rank-top { background: #fef3c7; color: #d97706; }
-        .rank-normal { background: #f1f5f9; color: #64748b; }
+        .rank-top {
+            background: var(--brand-gold-soft);
+            color: var(--brand-gold);
+        }
+
+        .rank-normal {
+            background: var(--surface-muted);
+            color: var(--ink-muted);
+        }
 
         .status-pill {
-            padding: 6px 15px;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 13px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 700;
         }
 
-        .status-accepted { background: #dcfce7; color: #166534; }
-        .status-waiting { background: #fef3c7; color: #92400e; }
-        .status-outside { background: #fee2e2; color: #991b1b; }
+        .status-accepted {
+            background: #dcfce7;
+            color: #166534;
+        }
 
-        .quota-card {
-            background: #f8fafc;
-            border-radius: 20px;
-            padding: 20px;
-            border-left: 5px solid var(--primary-color);
+        .status-outside {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 767.98px) {
+            .monitoring-card {
+                padding: 20px 16px;
+            }
         }
     </style>
 @endpush
 
 @section('content')
-    <div class="monitoring-hero animate__animated animate__fadeIn">
-        <div class="container">
-            <h1 class="font-weight-bold mb-3">Monitoring Hasil Seleksi</h1>
-            <p class="opacity-75 h5 mb-4">{{ $activePhase->phase_name }} - TP {{ $activePhase->academicYear->year_name }}</p>
-            
-            <div class="refresh-indicator">
-                <div class="refresh-dot"></div>
-                Halaman ini diperbarui otomatis setiap 1 menit
+    <section class="page-hero">
+        <div class="container page-hero-inner text-center">
+            <div class="hero-breadcrumb">
+                <a href="{{ url('/') }}"><i class="fas fa-home mr-1"></i> Beranda</a>
+                <span class="sep"><i class="fas fa-chevron-right"></i></span>
+                <span class="current">Monitoring PPDB</span>
+            </div>
+            <h1>Monitoring Hasil Seleksi PPDB</h1>
+            <p class="hero-desc">
+                {{ $activePhase->phase_name }} &mdash; Tahun Pelajaran {{ $activePhase->academicYear->year_name ?? ($activePhase->academicYear->academic_year ?? '-') }}
+            </p>
+            <div class="refresh-pill">
+                <span class="refresh-dot"></span>
+                <span>Diperbarui otomatis setiap 60 detik</span>
             </div>
         </div>
-    </div>
+    </section>
 
-    <div class="container mb-5">
+    <div class="container content-overlap-wrap">
         @forelse ($admissionTypes as $type)
             @php
-                $typeRegistrants = $registrants->get($type->id);
+                $typeRegistrants = $registrants->get($type->id) ?? collect();
                 $quota = $quotas->get($type->id) ?? 0;
             @endphp
-            
-            <div class="type-section" data-aos="fade-up">
-                <div class="row align-items-center mb-4">
-                    <div class="col-md-6">
-                        <h3 class="font-weight-bold text-dark mb-0">Jalur {{ $type->admission_type_name }}</h3>
-                        <p class="text-muted small mb-0">Berdasarkan skor seleksi tertinggi</p>
+
+            <div class="monitoring-card" data-aos="fade-up">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4" style="gap: 16px;">
+                    <div>
+                        <span class="section-eyebrow mb-1"><i class="fas fa-stream"></i> Peringkat Sementara</span>
+                        <h4 class="font-weight-bold mb-1">Jalur {{ $type->admission_type_name }}</h4>
+                        <p class="text-muted small mb-0">Diurutkan berdasarkan skor seleksi tertinggi dan waktu verifikasi.</p>
                     </div>
-                    <div class="col-md-6 text-md-right">
-                        <div class="quota-card d-inline-block text-left">
-                            <span class="text-muted small d-block">Kuota Tersedia</span>
-                            <span class="h4 font-weight-bold text-success mb-0">{{ $quota }} Siswa</span>
-                        </div>
+                    <div class="quota-pill-box">
+                        <span class="d-block small text-muted font-weight-semibold">Kuota Tersedia</span>
+                        <span class="h5 font-weight-bold mb-0" style="color: var(--brand-primary);">{{ $quota }} Siswa</span>
                     </div>
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-premium">
+                    <table class="table table-monitoring">
                         <thead>
                             <tr>
-                                <th width="80">Peringkat</th>
-                                <th>Nama Lengkap</th>
+                                <th width="90">Peringkat</th>
+                                <th>Nama Calon Siswa</th>
                                 <th class="text-center">No. Pendaftaran</th>
                                 <th class="text-center">Skor Seleksi</th>
                                 <th class="text-center">Status Sementara</th>
@@ -159,38 +180,37 @@
                                 @php
                                     $rank = $index + 1;
                                     $isInside = $rank <= $quota;
-                                    
-                                    // Masking Nama
+
                                     $nameParts = explode(' ', $reg->nama_lengkap);
                                     $maskedName = $nameParts[0];
-                                    if(count($nameParts) > 1) {
+                                    if (count($nameParts) > 1) {
                                         $maskedName .= ' ' . substr($nameParts[1], 0, 1) . str_repeat('*', 5);
                                     }
                                 @endphp
                                 <tr>
                                     <td>
-                                        <div class="rank-badge {{ $rank <= 3 ? 'rank-top' : 'rank-normal' }}">
+                                        <span class="rank-badge {{ $rank <= 3 ? 'rank-top' : 'rank-normal' }}">
                                             {{ $rank }}
-                                        </div>
+                                        </span>
                                     </td>
                                     <td>
-                                        <span class="font-weight-bold text-dark">{{ $maskedName }}</span>
-                                        <div class="text-muted small">{{ $reg->asal_sekolah }}</div>
+                                        <div class="font-weight-bold text-dark">{{ $maskedName }}</div>
+                                        <small class="text-muted">{{ $reg->asal_sekolah }}</small>
                                     </td>
                                     <td class="text-center font-weight-bold text-muted">{{ $reg->registration_number }}</td>
                                     <td class="text-center">
-                                        <span class="badge badge-light px-3 py-2" style="font-size: 1rem; border-radius: 10px;">
+                                        <span class="badge px-3 py-2" style="background: var(--surface-muted); color: var(--ink-primary); font-size: 0.9rem; border-radius: 8px;">
                                             {{ number_format($reg->selection_score, 2) }}
                                         </span>
                                     </td>
                                     <td class="text-center">
                                         @if ($isInside)
                                             <span class="status-pill status-accepted">
-                                                <i class="fa fa-check-circle mr-1"></i> Lolos Kuota
+                                                <i class="fas fa-check-circle"></i> Lolos Kuota
                                             </span>
                                         @else
                                             <span class="status-pill status-outside">
-                                                <i class="fa fa-clock mr-1"></i> Luar Kuota
+                                                <i class="fas fa-clock"></i> Luar Kuota
                                             </span>
                                         @endif
                                     </td>
@@ -199,26 +219,28 @@
                         </tbody>
                     </table>
                 </div>
-                
-                @if($typeRegistrants->count() > $quota)
-                    <div class="alert alert-warning rounded-xl mt-4 border-0 shadow-sm">
-                        <i class="fa fa-info-circle mr-2"></i> Siswa di peringkat <strong>>{{ $quota }}</strong> berstatus cadangan. Jika siswa di peringkat atas tidak melakukan daftar ulang, posisi Anda dapat naik.
+
+                @if ($typeRegistrants->count() > $quota)
+                    <div class="mt-4 p-3 rounded-lg small" style="background: var(--brand-gold-soft); color: #92400e;">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Peserta pada peringkat <strong>&gt; {{ $quota }}</strong> berstatus cadangan dan berpeluang naik apabila peringkat di atasnya tidak melakukan daftar ulang.
                     </div>
                 @endif
             </div>
         @empty
-            <div class="text-center py-5">
-                <i class="fa fa-users-slash fa-4x text-light mb-3"></i>
-                <h4 class="text-muted">Belum ada data seleksi untuk gelombang ini</h4>
-                <p class="text-muted">Pastikan proses verifikasi berkas sudah dilakukan oleh admin.</p>
+            <div class="empty-state-box">
+                <div class="empty-state-icon"><i class="fas fa-users-slash"></i></div>
+                <h5 class="font-weight-bold mb-1">Belum Ada Data Seleksi</h5>
+                <p class="text-muted small mb-0">Data peringkat akan tampil setelah berkas pendaftar diverifikasi oleh panitia PPDB.</p>
             </div>
         @endforelse
 
-        <div class="card border-0 rounded-xl bg-light p-4 text-center mt-5">
-            <h5 class="font-weight-bold text-dark mb-2">Informasi Penting</h5>
-            <p class="text-muted small mb-0">
-                Peringkat ini bersifat dinamis dan dapat berubah sewaktu-waktu seiring dengan bertambahnya data pendaftar yang diverifikasi. <br>
-                Keputusan akhir kelulusan tetap mengacu pada pengumuman resmi yang akan diterbitkan pada tanggal {{ $activePhase->announcement_date ? $activePhase->announcement_date->format('d M Y') : '-' }}.
+        <div class="editorial-card p-4 text-center mt-4" style="background: #ffffff;">
+            <h6 class="font-weight-bold mb-2">Catatan Penting</h6>
+            <p class="text-muted small mb-0 mx-auto" style="max-width: 720px;">
+                Peringkat di atas bersifat dinamis dan dapat berubah seiring bertambahnya pendaftar yang diverifikasi.
+                Keputusan akhir kelulusan mengacu pada pengumuman resmi pada tanggal
+                <strong>{{ $activePhase->announcement_date ? $activePhase->announcement_date->translatedFormat('d F Y') : '-' }}</strong>.
             </p>
         </div>
     </div>

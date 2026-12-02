@@ -1,210 +1,90 @@
 @extends('layouts.front')
 
-@section('title', 'Berita & Informasi')
-
-@push('css')
-    <style>
-        .news-hero {
-            position: relative;
-            height: 350px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-size: cover;
-            background-position: center;
-            color: #fff;
-            margin-bottom: 50px;
-        }
-
-        .news-hero::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(11, 140, 137, 0.9), rgba(29, 29, 29, 0.8));
-            z-index: 1;
-        }
-
-        .news-hero-content {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-        }
-
-        .news-hero h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            text-shadow: 0 4px 15px rgba(0,0,0,0.3);
-        }
-
-        /* Post Card Premium */
-        .post-card {
-            border-radius: 20px !important;
-            overflow: hidden;
-            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            border: 1px solid #f0f0f0 !important;
-        }
-
-        .post-card:hover {
-            transform: translateY(-12px);
-            box-shadow: 0 25px 50px rgba(11, 140, 137, 0.15) !important;
-        }
-
-        .post-image-wrapper {
-            position: relative;
-            height: 220px;
-            overflow: hidden;
-        }
-
-        .post-card .card-img-top {
-            height: 100%;
-            object-fit: cover;
-            transition: 0.6s;
-        }
-
-        .post-card:hover .card-img-top {
-            transform: scale(1.1);
-        }
-
-        .post-date-badge {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(10px);
-            color: #fff;
-            padding: 6px 15px;
-            border-radius: 50px;
-            font-size: 12px;
-            font-weight: 600;
-            z-index: 5;
-            display: flex;
-            align-items: center;
-        }
-
-        .post-category-tag {
-            position: absolute;
-            bottom: 15px;
-            right: 15px;
-            z-index: 5;
-        }
-
-        .post-title-hover {
-            color: #1c2c4c;
-            text-decoration: none !important;
-            transition: 0.3s;
-        }
-
-        .post-title-hover:hover {
-            color: var(--primary-color);
-        }
-
-        .avatar-circle {
-            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
-            color: white;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-
-        /* Breadcrumb Glass */
-        .breadcrumb-news {
-            display: inline-flex;
-            background: rgba(255,255,255,0.15);
-            backdrop-filter: blur(10px);
-            padding: 8px 25px;
-            border-radius: 50px;
-            margin-top: 20px;
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .breadcrumb-news a, .breadcrumb-news span {
-            color: #fff;
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        .breadcrumb-news .sep {
-            margin: 0 10px;
-            opacity: 0.5;
-        }
-    </style>
-@endpush
+@section('title', isset($category) ? 'Berita: ' . $category->category_name : 'Berita & Informasi')
 
 @section('content')
-    <div class="news-hero" style="background-image: url('{{ $setting->path_breadcrumb ? asset('storage/' . $setting->path_breadcrumb) : asset('images/default-banner.jpg') }}');">
-        <div class="news-hero-content">
-            <h1 class="animate__animated animate__fadeInDown">Berita & Informasi</h1>
-            <div class="breadcrumb-news animate__animated animate__fadeInUp">
-                <a href="{{ url('/') }}">Beranda</a>
-                <span class="sep"><i class="fa fa-chevron-right small"></i></span>
-                <span>Berita</span>
-                @if(isset($category))
-                    <span class="sep"><i class="fa fa-chevron-right small"></i></span>
-                    <span>{{ $category->category_name }}</span>
+    @php
+        $bannerBg = !empty($setting->path_breadcrumb) ? asset('storage/' . $setting->path_breadcrumb) : null;
+    @endphp
+
+    <section class="page-hero {{ $bannerBg ? 'page-hero-with-bg' : '' }}" @if($bannerBg) style="background-image: url('{{ $bannerBg }}');" @endif>
+        <div class="container page-hero-inner text-center">
+            <div class="hero-breadcrumb">
+                <a href="{{ url('/') }}"><i class="fas fa-home mr-1"></i> Beranda</a>
+                <span class="sep"><i class="fas fa-chevron-right"></i></span>
+                @if (isset($category))
+                    <a href="{{ route('front.berita') }}">Berita</a>
+                    <span class="sep"><i class="fas fa-chevron-right"></i></span>
+                    <span class="current">{{ $category->category_name }}</span>
+                @else
+                    <span class="current">Berita & Informasi</span>
                 @endif
             </div>
+            <h1>{{ isset($category) ? $category->category_name : 'Berita & Informasi Sekolah' }}</h1>
+            <p class="hero-desc">
+                Ikuti perkembangan kegiatan, pengumuman akademik, dan artikel edukatif terbaru dari lingkungan madrasah kami.
+            </p>
         </div>
-    </div>
+    </section>
 
-    <section class="news-list py-5">
+    <section class="section-block section-surface-alt">
         <div class="container">
             <div class="row">
                 @forelse ($posts as $post)
-                    <div class="col-lg-3 col-md-6 mb-5" data-aos="fade-up" data-aos-delay="{{ $loop->index % 4 * 100 }}">
-                        <div class="card post-card shadow-sm border-0 h-100">
-                            <div class="post-image-wrapper">
-                                <div class="post-date-badge">
-                                    <i class="fa fa-calendar-day mr-2"></i> {{ $post->created_at->format('d M Y') }}
-                                </div>
+                    <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="{{ ($loop->index % 3) * 70 }}">
+                        <article class="news-card">
+                            <a href="{{ route('front.post_show', $post->post_slug) }}" class="news-card-media d-block">
+                                <span class="news-date-pill">
+                                    <i class="far fa-calendar-alt"></i> {{ $post->created_at->format('d M Y') }}
+                                </span>
                                 @php
                                     $imagePath = $post->post_image ? Storage::url($post->post_image) : asset('images/no-image.png');
                                 @endphp
-                                <img src="{{ $imagePath }}" class="card-img-top" alt="{{ $post->post_slug }}">
-                                <div class="post-category-tag">
-                                    @foreach($post->categories->take(1) as $cat)
-                                        <span class="badge badge-success px-3 py-2 shadow-sm" style="border-radius: 50px; background: var(--primary-color);">{{ $cat->category_name }}</span>
-                                    @endforeach
-                                </div>
-                            </div>
-                            <div class="card-body p-4 d-flex flex-column">
-                                <h5 class="card-title font-weight-bold mb-3" style="line-height: 1.5; min-height: 4.5rem;">
-                                    <a href="{{ route('front.post_show', $post->post_slug) }}" class="post-title-hover">
-                                        {{ Str::limit(strip_tags($post->post_title), 60, '...') }}
+                                <img src="{{ $imagePath }}" alt="{{ $post->post_title }}">
+                                @foreach ($post->categories->take(1) as $cat)
+                                    <span class="news-category-pill">{{ $cat->category_name }}</span>
+                                @endforeach
+                            </a>
+                            <div class="news-card-body">
+                                <h3 class="news-card-title">
+                                    <a href="{{ route('front.post_show', $post->post_slug) }}">
+                                        {{ Str::limit(strip_tags($post->post_title), 74, '...') }}
                                     </a>
-                                </h5>
-
-                                <p class="card-text text-muted mb-4" style="font-size: 0.9rem; line-height: 1.6;">
-                                    {!! Str::limit(strip_tags($post->post_content), 100, '...') !!}
+                                </h3>
+                                <p class="news-card-excerpt">
+                                    {{ Str::limit(strip_tags($post->post_content), 115, '...') }}
                                 </p>
-
-                                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar-circle mr-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; border-radius: 50%; font-size: 11px; font-weight: bold;">
-                                            {{ strtoupper(substr($post->user->name ?? 'A', 0, 1)) }}
-                                        </div>
-                                        <small class="text-muted font-weight-bold">{{ $post->user->name ?? 'Admin' }}</small>
+                                <div class="news-card-footer">
+                                    <div class="author-chip">
+                                        <span class="author-avatar">{{ strtoupper(substr($post->user->name ?? 'A', 0, 1)) }}</span>
+                                        <span class="author-name">{{ $post->user->name ?? 'Admin Madrasah' }}</span>
                                     </div>
-                                    <a href="{{ route('front.post_show', $post->post_slug) }}" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm">
-                                        Baca <i class="fa fa-arrow-right ml-1" style="font-size: 10px;"></i>
+                                    <a href="{{ route('front.post_show', $post->post_slug) }}" class="read-more-link">
+                                        Baca <i class="fas fa-arrow-right"></i>
                                     </a>
                                 </div>
                             </div>
-                        </div>
+                        </article>
                     </div>
                 @empty
                     <div class="col-12">
-                        <div class="text-center py-5 bg-white rounded-xl shadow-sm border border-light">
-                            <i class="fa fa-newspaper fa-4x text-light mb-3"></i>
-                            <h4 class="text-muted">Belum ada berita terbaru</h4>
-                            <p class="text-muted small">Silakan kembali lagi nanti untuk pembaruan terkini.</p>
-                            <a href="{{ url('/') }}" class="btn btn-success rounded-pill px-4 mt-3">Kembali ke Beranda</a>
+                        <div class="empty-state-box">
+                            <div class="empty-state-icon"><i class="far fa-newspaper"></i></div>
+                            <h5 class="font-weight-bold mb-2">Belum Ada Berita Tersedia</h5>
+                            <p class="text-muted mb-4">Silakan kembali lagi nanti untuk informasi dan kabar terbaru dari madrasah.</p>
+                            <a href="{{ url('/') }}" class="btn-brand">
+                                <i class="fas fa-arrow-left"></i> Kembali ke Beranda
+                            </a>
                         </div>
                     </div>
                 @endforelse
             </div>
 
-            <!-- Pagination -->
-            <div class="d-flex justify-content-center mt-5">
-                {{ $posts->links('pagination::bootstrap-4') }}
-            </div>
+            @if ($posts->hasPages())
+                <div class="d-flex justify-content-center mt-4">
+                    {{ $posts->links('pagination::bootstrap-4') }}
+                </div>
+            @endif
         </div>
     </section>
 @endsection
