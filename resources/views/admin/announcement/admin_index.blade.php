@@ -3,225 +3,380 @@
 @section('title', 'Pusat Siaran Pengumuman')
 @section('breadcrumb')
     @parent
-    <li class="breadcrumb-item active">Broadcasting</li>
+    <li class="breadcrumb-item active">Pengumuman Madrasah</li>
 @endsection
 
+@include('includes.datatable')
+
 @section('content')
-<!-- PREMIUM HEADER BANNER -->
-<div class="row">
-    <div class="col-12">
-        <div class="card shadow-lg border-0 mb-4 bg-gradient-indigo overflow-hidden position-relative" style="border-radius: 15px;">
-            <div class="card-body p-4 p-md-5 position-relative" style="z-index: 1;">
-                <div class="row align-items-center">
-                    <div class="col-md-8 text-white">
-                        <h2 class="font-weight-bold mb-1">
-                            <i class="fas fa-bullhorn mr-2 animate__animated animate__tada"></i> 
-                            Pusat Siaran Informasi
-                        </h2>
-                        <p class="mb-0 opacity-8 text-lg font-weight-light">
-                            Kelola dan siarkan pengumuman resmi Madrasah kepada Guru, Siswa, maupun seluruh civitas akademika secara real-time.
-                        </p>
+    {{-- 1. EXECUTIVE HERO BANNER --}}
+    <div class="adm-hero-banner">
+        <div class="adm-hero-content">
+            <div class="row align-items-center">
+                <div class="col-lg-8 mb-3 mb-lg-0">
+                    <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px;">
+                        <span class="adm-hero-pill">
+                            <i class="fas fa-bullhorn"></i> Broadcasting System
+                        </span>
+                        <span class="adm-hero-pill" style="color: #ffffff;">
+                            <i class="fas fa-database text-warning"></i> Server-Side DataTables
+                        </span>
                     </div>
-                    <div class="col-md-4 text-right d-none d-md-block">
-                        <i class="fas fa-satellite-dish fa-8x opacity-2 shadow-icon"></i>
+                    <h2 class="font-weight-bold text-white mb-2" style="font-size: clamp(1.35rem, 2.4vw, 1.85rem);">
+                        Pusat Siaran Pengumuman Madrasah
+                    </h2>
+                    <p class="mb-0" style="color: rgba(255,255,255,0.82); max-width: 640px; font-size: 0.92rem;">
+                        Kelola, filter, dan siarkan pengumuman resmi untuk Guru, Siswa, maupun seluruh civitas akademika secara cepat dan terukur.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-right">
+                    <button type="button" onclick="addForm()" class="adm-hero-action is-gold border-0" style="cursor: pointer;">
+                        <i class="fas fa-plus-circle"></i> Buat Pengumuman Baru
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- 2. KPI SUMMARY CARDS --}}
+    <div class="row mb-2">
+        <div class="col-xl-3 col-sm-6 mb-3">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top mb-0">
+                    <div>
+                        <div class="adm-kpi-label">Total Pengumuman</div>
+                        <div class="adm-kpi-value" id="statTotal">{{ number_format($stats['total'] ?? 0) }}</div>
+                    </div>
+                    <div class="adm-kpi-icon tone-emerald">
+                        <i class="fas fa-bullhorn"></i>
                     </div>
                 </div>
             </div>
-            <div class="bg-circle-1"></div>
-            <div class="bg-circle-2"></div>
+        </div>
+        <div class="col-xl-3 col-sm-6 mb-3">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top mb-0">
+                    <div>
+                        <div class="adm-kpi-label">Tayang / Aktif</div>
+                        <div class="adm-kpi-value" id="statActive">{{ number_format($stats['active'] ?? 0) }}</div>
+                    </div>
+                    <div class="adm-kpi-icon tone-blue">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6 mb-3">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top mb-0">
+                    <div>
+                        <div class="adm-kpi-label">Draf / Nonaktif</div>
+                        <div class="adm-kpi-value" id="statDraft">{{ number_format($stats['draft'] ?? 0) }}</div>
+                    </div>
+                    <div class="adm-kpi-icon tone-gold">
+                        <i class="fas fa-pause-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6 mb-3">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top mb-0">
+                    <div>
+                        <div class="adm-kpi-label">Total Dibaca</div>
+                        <div class="adm-kpi-value" id="statReads">{{ number_format($stats['reads'] ?? 0) }}</div>
+                    </div>
+                    <div class="adm-kpi-icon tone-violet">
+                        <i class="far fa-eye"></i>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
 
-<div class="row animate__animated animate__fadeInUp">
-    <div class="col-md-12">
-        <div class="card shadow-sm border-0 premium-card mb-4">
-            <div class="card-header bg-white py-4 border-bottom d-flex justify-content-between align-items-center flex-wrap">
-                <h4 class="mb-2 mb-md-0 font-weight-bold text-dark">
-                    <i class="fas fa-list-alt mr-2 text-indigo"></i> Arsip Pengumuman
-                </h4>
-                <button onclick="addForm()" class="btn btn-indigo rounded-pill font-weight-bold shadow-indigo-light px-4 py-2">
-                    <i class="fas fa-plus-circle mr-1"></i> BUAT PENGUMUMAN
+    {{-- 3. SERVER-SIDE DATATABLE PANEL --}}
+    <div class="adm-panel">
+        <div class="adm-panel-header">
+            <div>
+                <h5 class="adm-panel-title">
+                    <i class="fas fa-list-ul"></i> Arsip Pengumuman Resmi
+                </h5>
+                <small class="text-muted">Pencarian, pengurutan, dan paginasi diproses langsung di server SQL untuk performa ringan.</small>
+            </div>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <button type="button" id="btnRefreshTable" class="btn btn-sm btn-light border rounded-lg font-weight-bold" title="Muat Ulang Data">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button type="button" onclick="addForm()" class="btn btn-sm font-weight-bold text-white rounded-lg px-3 py-2" style="background: var(--adm-primary);">
+                    <i class="fas fa-plus mr-1"></i> Tambah Siaran
                 </button>
             </div>
+        </div>
 
-            <div class="card-body p-4 bg-light-soft">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="announcement-table" style="width:100%">
-                        <thead class="bg-light-indigo text-uppercase">
-                            <tr>
-                                <th width="60px" class="text-center py-3">NO</th>
-                                <th>JUDUL SIARAN</th>
-                                <th class="text-center">TARGET AUDIENS</th>
-                                <th class="text-center">STATUS</th>
-                                <th>TANGGAL TERBIT</th>
-                                <th width="120px" class="text-center">AKSI TINDAKAN</th>
-                            </tr>
-                        </thead>
-                    </table>
+        {{-- Filter Strip --}}
+        <div class="adm-filter-strip">
+            <div class="d-flex align-items-center" style="gap: 6px;">
+                <label for="filterType" class="small font-weight-bold text-muted mb-0">Audiens:</label>
+                <select id="filterType" class="form-control form-control-sm" style="width: auto; min-width: 150px;">
+                    <option value="">Semua Audiens</option>
+                    <option value="Umum">Umum (Semua)</option>
+                    <option value="Guru">Khusus Guru &amp; Staf</option>
+                    <option value="Siswa">Khusus Siswa &amp; Wali</option>
+                </select>
+            </div>
+
+            <div class="d-flex align-items-center" style="gap: 6px;">
+                <label for="filterStatus" class="small font-weight-bold text-muted mb-0">Status:</label>
+                <select id="filterStatus" class="form-control form-control-sm" style="width: auto; min-width: 145px;">
+                    <option value="">Semua Status</option>
+                    <option value="1">Aktif (Tayang)</option>
+                    <option value="0">Draf (Nonaktif)</option>
+                </select>
+            </div>
+
+            <button type="button" id="btnResetFilter" class="btn btn-sm btn-outline-secondary rounded-lg font-weight-bold">
+                <i class="fas fa-undo mr-1"></i> Reset Filter
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-modern w-100 mb-0" id="announcement-table">
+                <thead>
+                    <tr>
+                        <th width="50" class="text-center">No</th>
+                        <th>Judul &amp; Cuplikan Pengumuman</th>
+                        <th width="145" class="text-center">Audiens</th>
+                        <th width="115" class="text-center">Status</th>
+                        <th width="95" class="text-center">Dibaca</th>
+                        <th width="140">Tanggal Terbit</th>
+                        <th width="125" class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+    {{-- Create / Edit Modal --}}
+    @include('admin.announcement.form')
+
+    {{-- Preview Modal --}}
+    <div class="modal fade" id="modal-preview" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0" style="border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(15,23,42,0.2);">
+                <div class="modal-header text-white border-0 py-3 px-4" style="background: linear-gradient(135deg, var(--adm-darker), var(--adm-primary));">
+                    <h5 class="modal-title font-weight-bold text-white mb-0">
+                        <i class="fas fa-eye mr-2 text-warning"></i> Pratinjau Pengumuman
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Tutup">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 8px;" id="previewBadges"></div>
+                    <h4 class="font-weight-bold text-dark mb-2" id="previewTitle">-</h4>
+                    <div class="small text-muted mb-3 pb-3 border-bottom" id="previewMeta">-</div>
+                    <div id="previewContent" class="text-dark" style="line-height: 1.75; font-size: 0.95rem;"></div>
+                </div>
+                <div class="modal-footer bg-light border-top py-3 px-4">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4 font-weight-bold" data-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
     </div>
-</div>
-
-@include('admin.announcement.form')
-
-<style>
-    /* Premium Indigo Design System */
-    .bg-gradient-indigo { background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%) !important; }
-    .bg-light-indigo { background: #e0e7ff; color: #4338ca; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; }
-    .btn-indigo { background: #4f46e5; color: #fff; border: none; }
-    .btn-indigo:hover { background: #4338ca; color: #fff; }
-    .text-indigo { color: #4f46e5; }
-    .shadow-indigo-light { box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); }
-
-    .opacity-8 { opacity: 0.8; }
-    .opacity-2 { opacity: 0.2; }
-    .shadow-icon { filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3)); }
-    .bg-circle-1, .bg-circle-2 { position: absolute; background: rgba(255,255,255,0.05); border-radius: 50%; z-index: 0; }
-    .bg-circle-1 { width: 300px; height: 300px; top: -100px; right: -50px; }
-    .bg-circle-2 { width: 150px; height: 150px; bottom: -50px; left: 10%; }
-
-    .premium-card { border-radius: 15px; overflow: hidden; }
-    .bg-light-soft { background: #f8fafc; }
-
-    /* Dynamic Table Enhancements */
-    #announcement-table { border-collapse: separate; border-spacing: 0 8px; }
-    #announcement-table tbody tr { background: #fff; transition: all 0.2s ease; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
-    #announcement-table tbody tr:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(0,0,0,0.08); background: #fefaff; }
-    #announcement-table td { border: none; padding: 1.2rem 0.75rem; vertical-align: middle; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; }
-    #announcement-table td:first-child { border-radius: 10px 0 0 10px; border-left: 1px solid #f1f5f9; font-weight: bold; color: #4f46e5; }
-    #announcement-table td:last-child { border-radius: 0 10px 10px 0; border-right: 1px solid #f1f5f9; }
-
-    .badge-custom { padding: 8px 15px; font-weight: 700; border-radius: 8px; letter-spacing: 0.5px; }
-</style>
 @endsection
 
 @push('scripts')
-@include('includes.datatable')
-@include('includes.select2')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-<script>
-    let table;
+    <script>
+        let table;
 
-    $(function() {
-        if($('.select2-premium').length) {
-            $('.select2-premium').select2({
-                theme: 'bootstrap4',
-                placeholder: 'Pilih...',
-                allowClear: true
+        function updateStatsCards(stats) {
+            if (!stats) return;
+            $('#statTotal').text(Number(stats.total || 0).toLocaleString('id-ID'));
+            $('#statActive').text(Number(stats.active || 0).toLocaleString('id-ID'));
+            $('#statDraft').text(Number(stats.draft || 0).toLocaleString('id-ID'));
+            $('#statReads').text(Number(stats.reads || 0).toLocaleString('id-ID'));
+        }
+
+        $(function () {
+            table = $('#announcement-table').DataTable({
+                processing: true,
+                serverSide: true,
+                deferRender: true,
+                autoWidth: false,
+                searchDelay: 450,
+                pageLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                language: {
+                    processing: '<i class="fas fa-spinner fa-spin mr-2"></i> Memuat data...',
+                    search: 'Cari:',
+                    searchPlaceholder: 'Judul atau isi pengumuman...',
+                    lengthMenu: 'Tampilkan _MENU_ data',
+                    info: 'Menampilkan _START_ - _END_ dari _TOTAL_ pengumuman',
+                    infoEmpty: 'Belum ada data pengumuman',
+                    infoFiltered: '(disaring dari _MAX_ total data)',
+                    zeroRecords: 'Tidak ada pengumuman yang cocok',
+                    paginate: { first: 'Awal', last: 'Akhir', next: '&raquo;', previous: '&laquo;' }
+                },
+                ajax: {
+                    url: '{{ route('announcements.data') }}',
+                    data: function (d) {
+                        d.type = $('#filterType').val();
+                        d.is_active = $('#filterStatus').val();
+                    },
+                    dataSrc: function (json) {
+                        if (json.stats) updateStatsCards(json.stats);
+                        return json.data;
+                    }
+                },
+                columns: [
+                    { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center font-weight-bold text-muted' },
+                    { data: 'title', name: 'title' },
+                    { data: 'type', name: 'announcements.type', className: 'text-center' },
+                    { data: 'is_active', name: 'announcements.is_active', className: 'text-center' },
+                    { data: 'reads_badge', name: 'reads_count', searchable: false, className: 'text-center' },
+                    { data: 'created_at', name: 'announcements.created_at' },
+                    { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
+                ],
+                order: [[5, 'desc']]
+            });
+
+            // Filter listeners
+            $('#filterType, #filterStatus').on('change', function () {
+                table.ajax.reload();
+            });
+
+            $('#btnResetFilter').on('click', function () {
+                $('#filterType').val('');
+                $('#filterStatus').val('');
+                table.search('').ajax.reload();
+            });
+
+            $('#btnRefreshTable').on('click', function () {
+                table.ajax.reload(null, false);
+            });
+
+            // Form Submit (Create & Update)
+            $(document).on('submit', '#modal-form form', function (e) {
+                e.preventDefault();
+                const id = $('#id').val();
+                const url = id ? '{{ url('admin/announcements') }}/' + id : '{{ route('announcements.store') }}';
+                const method = id ? 'PUT' : 'POST';
+                const btn = $(this).find('button[type="submit"]');
+                const origHtml = btn.html();
+
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-2"></i> Menyimpan...');
+
+                $.ajax({
+                    url: url,
+                    type: method,
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        $('#modal-form').modal('hide');
+                        if (response.stats) updateStatsCards(response.stats);
+                        table.ajax.reload(null, false);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil',
+                            text: response.message,
+                            timer: 1800,
+                            showConfirmButton: false
+                        });
+                    },
+                    error: function (xhr) {
+                        let message = xhr.responseJSON?.message || 'Terjadi kesalahan sistem.';
+                        if (xhr.responseJSON?.errors) {
+                            message = Object.values(xhr.responseJSON.errors).flat().join('<br>');
+                        }
+                        Swal.fire({ icon: 'error', title: 'Gagal Menyimpan', html: message });
+                    },
+                    complete: function () {
+                        btn.prop('disabled', false).html(origHtml);
+                    }
+                });
+                return false;
+            });
+        });
+
+        function addForm() {
+            $('#modal-form').modal('show');
+            $('#modal-form .modal-title-text').text('Buat Pengumuman Baru');
+            $('#modal-form form')[0].reset();
+            $('#modal-form [name=_method]').val('post');
+            $('#id').val('');
+            $('#type').val('Umum');
+            $('#is_active').val('1');
+        }
+
+        function editForm(url) {
+            $('#modal-form').modal('show');
+            $('#modal-form .modal-title-text').text('Edit Pengumuman');
+            $('#modal-form form')[0].reset();
+            $('#modal-form [name=_method]').val('put');
+
+            $.get(url).done(function (response) {
+                const data = response.data;
+                $('#id').val(data.id);
+                $('#title').val(data.title);
+                $('#type').val(data.type);
+                $('#content').val(data.content);
+                $('#is_active').val(data.is_active ? '1' : '0');
+            }).fail(function () {
+                $('#modal-form').modal('hide');
+                Swal.fire('Gagal', 'Tidak dapat mengambil data pengumuman.', 'error');
             });
         }
-        table = $('#announcement-table').DataTable({
-            processing: true, serverSide: true, autoWidth: false,
-            language: { searchPlaceholder: "Cari pengumuman...", search: "" },
-            ajax: { url: '{{ route('announcements.data') }}' },
-            columns: [
-                {data: 'DT_RowIndex', searchable: false, sortable: false, className: 'text-center'},
-                {
-                    data: 'title',
-                    render: function(data) {
-                        return '<div class="font-weight-bold text-dark text-lg mb-1">' + data + '</div>';
-                    }
-                },
-                {
-                    data: 'type', className: 'text-center',
-                    render: function(data) {
-                        let icon = 'fa-globe';
-                        let color = 'primary';
-                        if(data === 'Guru') { icon = 'fa-chalkboard-teacher'; color = 'info'; }
-                        if(data === 'Siswa') { icon = 'fa-user-graduate'; color = 'success'; }
-                        return `<span class="badge badge-light border border-${color} text-${color} badge-custom"><i class="fas ${icon} mr-1"></i> ${data}</span>`;
-                    }
-                },
-                {
-                    data: 'is_active', className: 'text-center',
-                    render: function(data) {
-                        if(data) return `<span class="badge bg-success text-white badge-custom shadow-sm"><i class="fas fa-check-circle mr-1"></i> Aktif</span>`;
-                        return `<span class="badge bg-secondary text-white badge-custom"><i class="fas fa-power-off mr-1"></i> Nonaktif</span>`;
-                    }
-                },
-                {
-                    data: 'created_at',
-                    render: function(data) {
-                        return '<div class="text-muted font-weight-bold"><i class="far fa-calendar-alt mr-1"></i> ' + new Date(data).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) + '</div>';
-                    }
-                },
-                {data: 'action', searchable: false, sortable: false, className: 'text-center'},
-            ]
-        });
 
-        $(document).on('submit', '#modal-form form', function(e) {
-            e.preventDefault();
-            let id = $('#id').val();
-            let url = id ? '{{ url('admin/announcements') }}/' + id : '{{ route('announcements.store') }}';
-            let method = id ? 'PUT' : 'POST';
-            let btn = $(this).find('button[type="submit"]');
-            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-2"></i> MENYIARKAN...');
+        function previewItem(url) {
+            $.get(url).done(function (response) {
+                const d = response.data;
+                const statusBadge = d.is_active
+                    ? '<span class="badge badge-pill px-3 py-1" style="background:#dcfce7;color:#166534;">Aktif</span>'
+                    : '<span class="badge badge-pill px-3 py-1" style="background:#f1f5f9;color:#475569;">Draf</span>';
+                const typeBadge = '<span class="badge badge-pill px-3 py-1" style="background:var(--adm-soft);color:var(--adm-primary);"><i class="fas fa-users mr-1"></i> ' + $('<div>').text(d.type).html() + '</span>';
+                const readsBadge = '<span class="badge badge-light border px-3 py-1"><i class="far fa-eye mr-1"></i> ' + (d.reads_count || 0) + ' dibaca</span>';
 
-            $.ajax({
-                url: url, type: method, data: $(this).serialize(),
-                success: function(response) {
-                    $('#modal-form').modal('hide');
-                    table.ajax.reload();
-                    Swal.fire({ icon: 'success', title: 'Siaran Berhasil', text: response.message, timer: 2000, showConfirmButton: false });
-                },
-                error: function(xhr) {
-                    let message = xhr.responseJSON?.message || 'Terjadi kesalahan sistem';
-                    if (xhr.responseJSON?.errors) message = Object.values(xhr.responseJSON.errors).flat().join('<br>');
-                    Swal.fire({ icon: 'error', title: 'Gagal', html: message });
-                },
-                complete: function() {
-                    btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i> SIMPAN SIARAN');
+                $('#previewBadges').html(typeBadge + statusBadge + readsBadge);
+                $('#previewTitle').text(d.title);
+                const createdStr = d.created_at ? new Date(d.created_at).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }) : '-';
+                $('#previewMeta').html('<i class="fas fa-user mr-1"></i> ' + $('<div>').text(d.user?.name || 'Admin').html() + ' &bull; <i class="far fa-calendar-alt ml-2 mr-1"></i> ' + createdStr);
+                $('#previewContent').html(d.content || '<span class="text-muted">-</span>');
+                $('#modal-preview').modal('show');
+            }).fail(function () {
+                Swal.fire('Gagal', 'Tidak dapat memuat pratinjau pengumuman.', 'error');
+            });
+        }
+
+        function deleteData(url) {
+            Swal.fire({
+                title: 'Hapus Pengumuman?',
+                text: 'Pengumuman ini akan dihapus permanen dan tidak dapat dilihat lagi.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: url,
+                        type: 'POST',
+                        data: { '_token': '{{ csrf_token() }}', '_method': 'delete' }
+                    }).done(function (response) {
+                        if (response.stats) updateStatsCards(response.stats);
+                        table.ajax.reload(null, false);
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Terhapus',
+                            text: response.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                    }).fail(function () {
+                        Swal.fire('Gagal', 'Tidak dapat menghapus pengumuman.', 'error');
+                    });
                 }
             });
-            return false;
-        });
-    });
-
-    function addForm() {
-        $('#modal-form').modal('show');
-        $('#modal-form .modal-title-text').text('Buat Siaran Baru');
-        $('#modal-form form')[0].reset();
-        $('#modal-form form').attr('action', '{{ route('announcements.store') }}');
-        $('#modal-form [name=_method]').val('post');
-        $('#id').val('');
-        // Trigger select2 if present in form.blade.php
-        if($('.select2-premium').length) { $('.select2-premium').trigger('change'); }
-    }
-
-    function editForm(url) {
-        $('#modal-form').modal('show');
-        $('#modal-form .modal-title-text').text('Edit Siaran Pengumuman');
-        $('#modal-form form')[0].reset();
-        $('#modal-form form').attr('action', url);
-        $('#modal-form [name=_method]').val('put');
-
-        $.get(url).done(response => {
-            const data = response.data;
-            $('#id').val(data.id);
-            $('#title').val(data.title);
-            $('#type').val(data.type).trigger('change');
-            $('#content').val(data.content);
-            $('#is_active').val(data.is_active).trigger('change');
-        }).fail(() => Swal.fire('Gagal', 'Tidak dapat mengambil data siaran', 'error'));
-    }
-
-    function deleteData(url) {
-        Swal.fire({
-            title: 'Hapus Siaran?',
-            text: 'Pengumuman ini akan ditarik dan tidak dapat dilihat lagi.',
-            icon: 'warning', showCancelButton: true, confirmButtonColor: '#e3342f', confirmButtonText: 'Iya, Tarik Siaran!'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({ url: url, type: 'POST', data: { '_token': '{{ csrf_token() }}', '_method': 'delete' } })
-                .done(response => {
-                    table.ajax.reload();
-                    Swal.fire({ icon: 'success', title: 'Terhapus', text: response.message, timer: 1500, showConfirmButton: false });
-                }).fail(() => Swal.fire('Gagal', 'Tidak dapat menghapus data', 'error'));
-            }
-        });
-    }
-</script>
+        }
+    </script>
 @endpush

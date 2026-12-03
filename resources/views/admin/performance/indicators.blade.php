@@ -1,352 +1,452 @@
 @extends('layouts.app')
 
 @section('title', 'Indikator PKG')
-@section('subtitle', 'Manajemen SDM')
+
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('performance.index') }}">E-Kinerja &amp; PKG</a></li>
+    <li class="breadcrumb-item active">Indikator PKG</li>
+@endsection
+
+@include('includes.datatable')
 
 @section('content')
-<!-- PREMIUM HEADER BANNER -->
-<div class="row">
-    <div class="col-12">
-        <div class="card shadow-lg border-0 mb-4 bg-gradient-purple overflow-hidden position-relative" style="border-radius: 15px;">
-            <div class="card-body p-4 position-relative" style="z-index: 1;">
-                <div class="row align-items-center">
-                    <div class="col-md-8 text-white">
-                        <h2 class="font-weight-bold mb-1">
-                            <i class="fas fa-list-check mr-2 animate__animated animate__fadeInLeft"></i> 
-                            Manajemen Indikator PKG
-                        </h2>
-                        <p class="mb-0 opacity-8 text-lg font-weight-light">
-                            Kelola indikator penilaian kinerja guru melalui import Excel atau input manual.
-                        </p>
-                    </div>
-                    <div class="col-md-4 text-right d-none d-md-block">
-                        <i class="fas fa-tasks fa-8x opacity-2 shadow-icon"></i>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-circle-1"></div>
-            <div class="bg-circle-2"></div>
-        </div>
-    </div>
-</div>
-
-<!-- STATISTICS WIDGETS -->
-<div class="row mb-4 animate__animated animate__fadeInUp">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm info-card overflow-hidden" style="border-radius: 12px; border-left: 5px solid #5e72e4 !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-sm font-weight-bold text-uppercase text-muted mb-1">Total Indikator</p>
-                        <h2 class="font-weight-bold mb-0 text-primary">{{ $indicators->count() }}</h2>
-                    </div>
-                    <div class="icon-shape bg-soft-primary rounded-circle p-3">
-                        <i class="fas fa-clipboard-list text-primary fa-lg"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm info-card overflow-hidden" style="border-radius: 12px; border-left: 5px solid #2dce89 !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-sm font-weight-bold text-uppercase text-muted mb-1">Jumlah Kategori</p>
-                        <h2 class="font-weight-bold mb-0 text-success">{{ $indicatorsByCategory->count() }}</h2>
-                    </div>
-                    <div class="icon-shape bg-soft-success rounded-circle p-3">
-                        <i class="fas fa-tags text-success fa-lg"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm info-card overflow-hidden" style="border-radius: 12px; border-left: 5px solid #ffc107 !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-sm font-weight-bold text-uppercase text-muted mb-1">Bobot Rata-rata</p>
-                        <h2 class="font-weight-bold mb-0 text-warning">{{ $indicators->count() > 0 ? round($indicators->avg('weight'), 1) : 0 }}</h2>
-                    </div>
-                    <div class="icon-shape bg-soft-warning rounded-circle p-3">
-                        <i class="fas fa-balance-scale text-warning fa-lg"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <!-- LEFT SIDEBAR: IMPORT & ADD -->
-    <div class="col-xl-4 col-lg-5 animate__animated animate__fadeInLeft">
-
-        <!-- STEP 1: IMPORT EXCEL -->
-        <div class="card shadow-sm border-0 mb-4 premium-card border-left-success-thick">
-            <div class="card-header bg-white py-3 border-bottom-0">
-                <h5 class="card-title font-weight-bold text-success mb-0">
-                    <span class="step-badge bg-success mr-2">1</span> Import dari Excel
-                </h5>
-            </div>
-            <div class="card-body pt-0">
-                <div class="alert alert-light border text-sm mb-3" style="border-radius: 10px;">
-                    <i class="fas fa-info-circle text-info mr-1"></i>
-                    Format kolom: <strong>kategori</strong>, <strong>indikator</strong>, <strong>bobot</strong>, <strong>target_role</strong>
-                    <br><small class="text-muted">Data duplikat akan otomatis dilewati.</small>
-                </div>
-                <a href="{{ route('performance.indicators.template') }}" class="btn btn-outline-info btn-block mb-3 font-weight-bold btn-premium">
-                    <i class="fas fa-download mr-2"></i> DOWNLOAD TEMPLATE
-                </a>
-                <form id="formImportIndicator" enctype="multipart/form-data">
-                    @csrf
-                    <div class="form-group mb-3">
-                        <label class="text-xs font-weight-bold text-muted uppercase">PILIH FILE EXCEL</label>
-                        <div class="custom-file">
-                            <input type="file" class="custom-file-input" id="importFile" name="file" accept=".xlsx,.xls,.csv" required>
-                            <label class="custom-file-label" for="importFile" style="border-radius: 10px;">Pilih file...</label>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-success btn-block font-weight-bold py-2 btn-premium" id="btnImportSubmit">
-                        <i class="fas fa-upload mr-2"></i> IMPORT SEKARANG
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- STEP 2: TAMBAH MANUAL -->
-        <div class="card shadow-sm border-0 mb-4 premium-card border-left-primary-thick">
-            <div class="card-header bg-white py-3 border-bottom-0">
-                <h5 class="card-title font-weight-bold text-primary mb-0">
-                    <span class="step-badge bg-primary mr-2">2</span> Tambah Manual
-                </h5>
-            </div>
-            <div class="card-body pt-0">
-                <form id="formAddIndicator">
-                    @csrf
-                    <div class="form-group mb-3">
-                        <label class="text-xs font-weight-bold text-muted uppercase">KATEGORI</label>
-                        <input type="text" name="category" class="form-control" placeholder="misal: Pedagogik" required style="border-radius: 10px;">
-                    </div>
-                    <div class="form-group mb-3">
-                        <label class="text-xs font-weight-bold text-muted uppercase">INDIKATOR / PERTANYAAN</label>
-                        <textarea name="indicator_text" class="form-control" rows="3" placeholder="Teks indikator penilaian..." required style="border-radius: 10px;"></textarea>
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <div class="form-group mb-3">
-                                <label class="text-xs font-weight-bold text-muted uppercase">BOBOT</label>
-                                <input type="number" name="weight" class="form-control" value="1" min="1" max="5" style="border-radius: 10px;">
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="form-group mb-3">
-                                <label class="text-xs font-weight-bold text-muted uppercase">TARGET ROLE</label>
-                                <select name="target_role" class="form-control" style="border-radius: 10px;">
-                                    <option value="guru">Guru</option>
-                                    <option value="tendik">Tendik</option>
-                                    <option value="all">Semua</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block font-weight-bold py-2 btn-premium" id="btnAddSubmit">
-                        <i class="fas fa-plus mr-2"></i> TAMBAH INDIKATOR
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- MAIN: INDICATOR LIST -->
-    <div class="col-xl-8 col-lg-7 animate__animated animate__fadeInRight">
-        <div class="card shadow-sm border-0 premium-card">
-            <div class="card-header bg-white py-4 border-bottom">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h4 class="mb-1 font-weight-bold text-dark">
-                            <i class="fas fa-clipboard-list text-info mr-2"></i> Daftar Indikator Penilaian
-                        </h4>
-                        <p class="text-muted text-sm mb-0">{{ $indicators->count() }} indikator dalam {{ $indicatorsByCategory->count() }} kategori</p>
-                    </div>
-                </div>
-            </div>
-            <div class="card-body p-0">
-                @forelse($indicatorsByCategory as $category => $items)
-                <div class="indicator-category-section">
-                    <div class="px-4 py-3 bg-light-info d-flex justify-content-between align-items-center">
-                        <span class="font-weight-bold text-uppercase small" style="letter-spacing: 1px;">
-                            <i class="fas fa-tag mr-2"></i> {{ $category }}
+    {{-- 1. EXECUTIVE HERO BANNER --}}
+    <div class="adm-hero-banner">
+        <div class="adm-hero-content">
+            <div class="row align-items-center">
+                <div class="col-lg-7 mb-3 mb-lg-0">
+                    <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px;">
+                        <span class="adm-hero-pill">
+                            <i class="fas fa-tasks"></i> Instrumen PKG
                         </span>
-                        <span class="badge badge-pill badge-info">{{ $items->count() }} indikator</span>
+                        <span class="adm-hero-pill" style="color: #ffffff;">
+                            <i class="fas fa-database text-warning"></i> Server-Side DataTables
+                        </span>
                     </div>
-                    <div class="list-group list-group-flush">
-                        @foreach($items as $item)
-                        <div class="list-group-item border-0 px-4 py-3 d-flex align-items-center justify-content-between indicator-list-item" id="indicator-{{ $item->id }}">
-                            <div class="d-flex align-items-start flex-grow-1 mr-3">
-                                <span class="indicator-number mr-3">{{ $loop->iteration }}</span>
-                                <div>
-                                    <p class="mb-0 text-dark">{{ $item->indicator_text }}</p>
-                                    <small class="text-muted">
-                                        Bobot: <span class="font-weight-bold">{{ $item->weight }}</span> · 
-                                        Target: <span class="badge badge-soft-primary rounded-pill px-2">{{ $item->target_role }}</span>
-                                    </small>
+                    <h2 class="font-weight-bold text-white mb-2" style="font-size: clamp(1.35rem, 2.4vw, 1.85rem);">
+                        Manajemen Indikator Penilaian Kinerja
+                    </h2>
+                    <p class="mb-0" style="color: rgba(255,255,255,0.82); max-width: 600px; font-size: 0.92rem;">
+                        Atur bank indikator kompetensi Pedagogik, Kepribadian, Sosial, dan Profesional melalui input manual maupun import Excel.
+                    </p>
+                </div>
+
+                <div class="col-lg-5 text-lg-right">
+                    <div class="d-flex flex-wrap justify-content-lg-end" style="gap: 8px;">
+                        <button type="button" class="adm-hero-action is-gold border-0" data-toggle="modal" data-target="#modalAddIndicator" style="cursor: pointer;">
+                            <i class="fas fa-plus-circle"></i> Tambah Indikator
+                        </button>
+                        <button type="button" class="adm-hero-action is-glass border-0" data-toggle="modal" data-target="#modalImportIndicator" style="cursor: pointer;">
+                            <i class="fas fa-file-import"></i> Import Excel
+                        </button>
+                        <a href="{{ route('performance.index') }}" class="adm-hero-action is-glass">
+                            <i class="fas fa-arrow-left"></i> Peringkat PKG
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- 2. KPI SUMMARY CARDS --}}
+    <div class="row mb-2">
+        <div class="col-md-4 mb-3">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top mb-0">
+                    <div>
+                        <div class="adm-kpi-label">Total Indikator</div>
+                        <div class="adm-kpi-value" id="statIndTotal">{{ number_format($stats['total'] ?? 0) }}</div>
+                        <small class="text-muted">Butir instrumen aktif</small>
+                    </div>
+                    <div class="adm-kpi-icon tone-emerald">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top mb-0">
+                    <div>
+                        <div class="adm-kpi-label">Jumlah Kategori</div>
+                        <div class="adm-kpi-value" id="statIndCategories">{{ number_format($stats['categories'] ?? 0) }}</div>
+                        <small class="text-muted">Aspek kompetensi penilaian</small>
+                    </div>
+                    <div class="adm-kpi-icon tone-blue">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="adm-kpi-card">
+                <div class="adm-kpi-top mb-0">
+                    <div>
+                        <div class="adm-kpi-label">Rata-rata Bobot</div>
+                        <div class="adm-kpi-value" id="statIndAvgWeight">{{ $stats['avg_weight'] ?? 0 }}</div>
+                        <small class="text-muted">Skala bobot 1 &ndash; 5</small>
+                    </div>
+                    <div class="adm-kpi-icon tone-gold">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- 3. SERVER-SIDE DATATABLE PANEL --}}
+    <div class="adm-panel">
+        <div class="adm-panel-header">
+            <div>
+                <h5 class="adm-panel-title">
+                    <i class="fas fa-list-check"></i> Bank Indikator Penilaian (Server-Side)
+                </h5>
+                <small class="text-muted">Pencarian, filter kategori, dan paginasi diproses di server SQL sehingga siap menampung ribuan butir indikator.</small>
+            </div>
+            <div class="d-flex align-items-center" style="gap: 8px;">
+                <a href="{{ route('performance.indicators.template') }}" class="btn btn-sm btn-light border rounded-lg font-weight-bold">
+                    <i class="fas fa-download mr-1" style="color: var(--adm-primary);"></i> Template Excel
+                </a>
+                <button type="button" id="btnRefreshIndicators" class="btn btn-sm btn-light border rounded-lg font-weight-bold" title="Muat Ulang">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        {{-- Filter Strip --}}
+        <div class="adm-filter-strip">
+            <select id="filterIndCategory" class="form-control form-control-sm" style="width: auto; min-width: 175px;">
+                <option value="">Semua Kategori</option>
+                @foreach ($categories as $cat)
+                    <option value="{{ $cat }}">{{ $cat }}</option>
+                @endforeach
+            </select>
+
+            <select id="filterIndRole" class="form-control form-control-sm" style="width: auto; min-width: 150px;">
+                <option value="">Semua Target Role</option>
+                <option value="guru">Guru</option>
+                <option value="tendik">Tendik</option>
+                <option value="all">Semua</option>
+            </select>
+
+            <select id="filterIndWeight" class="form-control form-control-sm" style="width: auto; min-width: 130px;">
+                <option value="">Semua Bobot</option>
+                @for ($w = 1; $w <= 5; $w++)
+                    <option value="{{ $w }}">Bobot {{ $w }}</option>
+                @endfor
+            </select>
+
+            <button type="button" id="btnResetIndFilter" class="btn btn-sm btn-outline-secondary rounded-lg font-weight-bold">
+                <i class="fas fa-undo mr-1"></i> Reset Filter
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-modern w-100 mb-0" id="indicatorsTable">
+                <thead>
+                    <tr>
+                        <th width="55" class="text-center">No</th>
+                        <th width="180">Kategori</th>
+                        <th>Indikator / Pertanyaan Penilaian</th>
+                        <th width="90" class="text-center">Bobot</th>
+                        <th width="115" class="text-center">Target</th>
+                        <th width="85" class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+    {{-- MODAL TAMBAH INDIKATOR MANUAL --}}
+    <div class="modal fade" id="modalAddIndicator" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <form id="formAddIndicator" class="w-100">
+                @csrf
+                <div class="modal-content border-0" style="border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(15,23,42,0.22);">
+                    <div class="modal-header text-white border-0 py-3 px-4" style="background: linear-gradient(135deg, var(--adm-darker), var(--adm-primary));">
+                        <h5 class="modal-title font-weight-bold text-white mb-0">
+                            <i class="fas fa-plus-circle mr-2 text-warning"></i> Tambah Indikator PKG
+                        </h5>
+                        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Tutup">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body p-4" style="background: #f8fafc;">
+                        <div class="form-group mb-3">
+                            <label for="indCategoryInput" class="small font-weight-bold text-dark">Kategori Kompetensi <span class="text-danger">*</span></label>
+                            <input type="text" name="category" id="indCategoryInput" list="categorySuggestions"
+                                   class="form-control" style="border-radius: 11px; height: 44px; font-weight: 600;"
+                                   placeholder="Misal: Pedagogik, Kepribadian, Sosial, Profesional" required>
+                            <datalist id="categorySuggestions">
+                                <option value="Pedagogik">
+                                <option value="Kepribadian">
+                                <option value="Sosial">
+                                <option value="Profesional">
+                                @foreach ($categories as $cat)
+                                    <option value="{{ $cat }}">
+                                @endforeach
+                            </datalist>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="indTextInput" class="small font-weight-bold text-dark">Teks Indikator / Pertanyaan <span class="text-danger">*</span></label>
+                            <textarea name="indicator_text" id="indTextInput" rows="4" class="form-control"
+                                      style="border-radius: 11px; padding: 12px 14px;"
+                                      placeholder="Tuliskan indikator penilaian kinerja secara jelas..." required></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group mb-0">
+                                    <label for="indWeightInput" class="small font-weight-bold text-dark">Bobot (1-5)</label>
+                                    <input type="number" name="weight" id="indWeightInput" class="form-control"
+                                           value="1" min="1" max="5" style="border-radius: 11px; height: 44px; font-weight: 700;">
                                 </div>
                             </div>
-                            <button class="btn btn-sm btn-light rounded-circle shadow-xs btn-delete-indicator" data-id="{{ $item->id }}" style="width:32px;height:32px;" title="Hapus">
-                                <i class="fas fa-trash text-danger" style="font-size:11px;"></i>
-                            </button>
+                            <div class="col-6">
+                                <div class="form-group mb-0">
+                                    <label for="indRoleInput" class="small font-weight-bold text-dark">Target Role</label>
+                                    <select name="target_role" id="indRoleInput" class="form-control" style="border-radius: 11px; height: 44px; font-weight: 600;">
+                                        <option value="guru">Guru</option>
+                                        <option value="tendik">Tendik</option>
+                                        <option value="all">Semua</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
-                        @endforeach
+                    </div>
+                    <div class="modal-footer bg-white border-top py-3 px-4">
+                        <button type="button" class="btn btn-light border rounded-pill px-4 font-weight-bold" data-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn text-white rounded-pill px-4 font-weight-bold" id="btnAddSubmit" style="background: var(--adm-primary);">
+                            <i class="fas fa-save mr-1"></i> Simpan Indikator
+                        </button>
                     </div>
                 </div>
-                @empty
-                <div class="text-center py-5">
-                    <i class="fas fa-inbox fa-4x text-muted opacity-3 mb-3 d-block"></i>
-                    <p class="text-muted font-italic mb-1">Belum ada indikator penilaian.</p>
-                    <p class="text-xs text-muted">Import dari Excel atau tambah manual dari panel kiri.</p>
-                </div>
-                @endforelse
-            </div>
+            </form>
         </div>
     </div>
-</div>
 
-<style>
-    .bg-gradient-purple { background: linear-gradient(135deg, #5e72e4 0%, #825ee4 100%) !important; }
-    .opacity-8 { opacity: 0.8; }
-    .opacity-2 { opacity: 0.2; }
-    .opacity-3 { opacity: 0.3; }
-    .shadow-icon { filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2)); }
-    
-    .bg-circle-1, .bg-circle-2 {
-        position: absolute; background: rgba(255,255,255,0.1); border-radius: 50%; z-index: 0;
-    }
-    .bg-circle-1 { width: 300px; height: 300px; top: -100px; right: -50px; }
-    .bg-circle-2 { width: 150px; height: 150px; bottom: -50px; left: 10%; }
+    {{-- MODAL IMPORT EXCEL --}}
+    <div class="modal fade" id="modalImportIndicator" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <form id="formImportIndicator" enctype="multipart/form-data" class="w-100">
+                @csrf
+                <div class="modal-content border-0" style="border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(15,23,42,0.22);">
+                    <div class="modal-header text-white border-0 py-3 px-4" style="background: linear-gradient(135deg, var(--adm-darker), var(--adm-primary));">
+                        <h5 class="modal-title font-weight-bold text-white mb-0">
+                            <i class="fas fa-file-excel mr-2 text-warning"></i> Import Indikator dari Excel
+                        </h5>
+                        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Tutup">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body p-4" style="background: #f8fafc;">
+                        <div class="p-3 rounded-lg mb-3 small" style="background: var(--adm-soft); border: 1px solid var(--adm-soft-border); color: var(--adm-deep);">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Kolom Excel: <strong>kategori</strong>, <strong>indikator</strong>, <strong>bobot</strong>, <strong>target_role</strong>. Data duplikat otomatis dilewati.
+                            <div class="mt-2">
+                                <a href="{{ route('performance.indicators.template') }}" class="font-weight-bold" style="color: var(--adm-primary);">
+                                    <i class="fas fa-download mr-1"></i> Download Template Excel
+                                </a>
+                            </div>
+                        </div>
 
-    .premium-card { border-radius: 15px; overflow: hidden; transition: all 0.3s ease; }
-    .premium-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important; }
-    .border-left-success-thick { border-left: 5px solid #2dce89 !important; }
-    .border-left-primary-thick { border-left: 5px solid #5e72e4 !important; }
-
-    .step-badge {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 28px; height: 28px; border-radius: 50%;
-        background: #17a2b8; color: #fff; font-size: 14px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-
-    .bg-light-info { background: #f0f7f9; color: #507b8f; font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; }
-
-    .icon-shape { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; }
-    .bg-soft-warning { background: #fff8e1; }
-    .bg-soft-success { background: #e8f5e9; }
-    .bg-soft-primary { background: #e3f2fd; }
-    .btn-premium { border-radius: 10px; letter-spacing: 0.5px; transition: all 0.3s ease; }
-    .btn-premium:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
-    .shadow-xs { box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-
-    .badge-soft-primary { background: rgba(94, 114, 228, 0.1); color: #5e72e4; }
-
-    .indicator-number {
-        display: inline-flex; align-items: center; justify-content: center;
-        min-width: 24px; height: 24px; border-radius: 8px;
-        background: #f0f4ff; color: #5e72e4; font-size: 11px; font-weight: 700;
-    }
-    .indicator-list-item { transition: all 0.2s ease; }
-    .indicator-list-item:hover { background: #fafbff; }
-</style>
+                        <div class="form-group mb-0">
+                            <label for="importFile" class="small font-weight-bold text-dark">Pilih File (.xlsx / .xls / .csv)</label>
+                            <div class="custom-file">
+                                <input type="file" class="custom-file-input" id="importFile" name="file" accept=".xlsx,.xls,.csv" required>
+                                <label class="custom-file-label" for="importFile">Pilih file...</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-white border-top py-3 px-4">
+                        <button type="button" class="btn btn-light border rounded-pill px-4 font-weight-bold" data-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn text-white rounded-pill px-4 font-weight-bold" id="btnImportSubmit" style="background: var(--adm-primary);">
+                            <i class="fas fa-upload mr-1"></i> Import Sekarang
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-<script>
-    $(function() {
-        // Custom file input label
-        $('#importFile').on('change', function() {
-            let fileName = $(this).val().split('\\').pop();
-            $(this).next('.custom-file-label').text(fileName || 'Pilih file...');
-        });
+    <script>
+        let indTable;
 
-        // Import form
-        $('#formImportIndicator').on('submit', function(e) {
-            e.preventDefault();
-            let formData = new FormData(this);
-            let btn = $('#btnImportSubmit');
-            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-2"></i> Mengimport...');
+        function updateIndicatorStats(stats) {
+            if (!stats) return;
+            $('#statIndTotal').text(Number(stats.total || 0).toLocaleString('id-ID'));
+            $('#statIndCategories').text(Number(stats.categories || 0).toLocaleString('id-ID'));
+            $('#statIndAvgWeight').text(stats.avg_weight || 0);
+        }
 
-            $.ajax({
-                url: "{{ route('performance.indicators.import') }}",
-                type: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                success: function(res) {
-                    Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 2000, showConfirmButton: false })
-                        .then(() => location.reload());
+        function syncCategoryFilter(categories) {
+            if (!Array.isArray(categories)) return;
+            const sel = $('#filterIndCategory');
+            const currentVal = sel.val();
+            let options = '<option value="">Semua Kategori</option>';
+            categories.forEach(function (c) {
+                const escaped = $('<div>').text(c).html();
+                options += `<option value="${escaped}" ${currentVal === c ? 'selected' : ''}>${escaped}</option>`;
+            });
+            sel.html(options);
+        }
+
+        $(function () {
+            indTable = $('#indicatorsTable').DataTable({
+                processing: true,
+                serverSide: true,
+                deferRender: true,
+                autoWidth: false,
+                searchDelay: 450,
+                pageLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                language: {
+                    processing: '<i class="fas fa-spinner fa-spin mr-2"></i> Memuat indikator...',
+                    search: 'Cari:',
+                    searchPlaceholder: 'Cari teks indikator atau kategori...',
+                    lengthMenu: 'Tampilkan _MENU_ data',
+                    info: 'Menampilkan _START_ - _END_ dari _TOTAL_ indikator',
+                    infoEmpty: 'Belum ada indikator penilaian',
+                    infoFiltered: '(disaring dari _MAX_ total indikator)',
+                    zeroRecords: 'Tidak ada indikator yang cocok',
+                    paginate: { first: 'Awal', last: 'Akhir', next: '&raquo;', previous: '&laquo;' }
                 },
-                error: function(err) {
-                    Swal.fire('Gagal!', err.responseJSON?.message || 'Terjadi kesalahan saat import.', 'error');
+                ajax: {
+                    url: '{{ route('performance.indicators.data') }}',
+                    data: function (d) {
+                        d.category = $('#filterIndCategory').val();
+                        d.target_role = $('#filterIndRole').val();
+                        d.weight = $('#filterIndWeight').val();
+                    },
+                    dataSrc: function (json) {
+                        if (json.stats) updateIndicatorStats(json.stats);
+                        if (json.categories) syncCategoryFilter(json.categories);
+                        return json.data;
+                    }
                 },
-                complete: function() {
-                    btn.prop('disabled', false).html('<i class="fas fa-upload mr-2"></i> IMPORT SEKARANG');
-                }
+                columns: [
+                    { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center font-weight-bold text-muted' },
+                    { data: 'category', name: 'category' },
+                    { data: 'indicator_text', name: 'indicator_text' },
+                    { data: 'weight', name: 'weight', searchable: false, className: 'text-center' },
+                    { data: 'target_role', name: 'target_role', className: 'text-center' },
+                    { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
+                ],
+                order: [[1, 'asc']]
+            });
+
+            // Filters
+            $('#filterIndCategory, #filterIndRole, #filterIndWeight').on('change', function () {
+                indTable.ajax.reload();
+            });
+
+            $('#btnResetIndFilter').on('click', function () {
+                $('#filterIndCategory, #filterIndRole, #filterIndWeight').val('');
+                indTable.search('').ajax.reload();
+            });
+
+            $('#btnRefreshIndicators').on('click', function () {
+                indTable.ajax.reload(null, false);
+            });
+
+            // File label
+            $('#importFile').on('change', function () {
+                const fileName = $(this).val().split('\\').pop();
+                $(this).next('.custom-file-label').text(fileName || 'Pilih file...');
+            });
+
+            // Add manual indicator
+            $('#formAddIndicator').on('submit', function (e) {
+                e.preventDefault();
+                const btn = $('#btnAddSubmit');
+                const orig = btn.html();
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
+
+                $.ajax({
+                    url: '{{ route('performance.indicators.store-single') }}',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (res) {
+                        $('#modalAddIndicator').modal('hide');
+                        $('#formAddIndicator')[0].reset();
+                        if (res.stats) updateIndicatorStats(res.stats);
+                        indTable.ajax.reload(null, false);
+                        Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message, timer: 1600, showConfirmButton: false });
+                    },
+                    error: function (err) {
+                        Swal.fire('Gagal', err.responseJSON?.message || 'Gagal menyimpan indikator.', 'error');
+                    },
+                    complete: function () {
+                        btn.prop('disabled', false).html(orig);
+                    }
+                });
+            });
+
+            // Import Excel
+            $('#formImportIndicator').on('submit', function (e) {
+                e.preventDefault();
+                const btn = $('#btnImportSubmit');
+                const orig = btn.html();
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Mengimport...');
+
+                $.ajax({
+                    url: '{{ route('performance.indicators.import') }}',
+                    type: 'POST',
+                    data: new FormData(this),
+                    processData: false,
+                    contentType: false,
+                    success: function (res) {
+                        $('#modalImportIndicator').modal('hide');
+                        $('#formImportIndicator')[0].reset();
+                        $('.custom-file-label').text('Pilih file...');
+                        if (res.stats) updateIndicatorStats(res.stats);
+                        indTable.ajax.reload(null, false);
+                        Swal.fire({ icon: 'success', title: 'Import Berhasil', text: res.message, timer: 2400, showConfirmButton: false });
+                    },
+                    error: function (err) {
+                        Swal.fire('Import Gagal', err.responseJSON?.message || 'Terjadi kesalahan saat import.', 'error');
+                    },
+                    complete: function () {
+                        btn.prop('disabled', false).html(orig);
+                    }
+                });
+            });
+
+            // Delete indicator
+            $(document).on('click', '.btn-delete-indicator', function () {
+                const id = $(this).data('id');
+                Swal.fire({
+                    title: 'Hapus Indikator?',
+                    text: 'Indikator ini akan dihapus permanen dari bank instrumen PKG.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    cancelButtonText: 'Batal',
+                    confirmButtonText: 'Ya, Hapus'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '{{ url('admin/performance/indicators') }}/' + id,
+                            type: 'DELETE',
+                            data: { _token: '{{ csrf_token() }}' },
+                            success: function (res) {
+                                if (res.stats) updateIndicatorStats(res.stats);
+                                indTable.ajax.reload(null, false);
+                                Swal.fire({ icon: 'success', title: 'Terhapus', text: res.message, timer: 1500, showConfirmButton: false });
+                            },
+                            error: function (err) {
+                                Swal.fire('Gagal', err.responseJSON?.message || 'Gagal menghapus indikator.', 'error');
+                            }
+                        });
+                    }
+                });
             });
         });
-
-        // Add manual indicator
-        $('#formAddIndicator').on('submit', function(e) {
-            e.preventDefault();
-            let btn = $('#btnAddSubmit');
-            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-2"></i> Menyimpan...');
-
-            $.ajax({
-                url: "{{ route('performance.indicators.store-single') }}",
-                type: 'POST',
-                data: $(this).serialize(),
-                success: function(res) {
-                    Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 1500, showConfirmButton: false })
-                        .then(() => location.reload());
-                },
-                error: function(err) {
-                    Swal.fire('Gagal!', err.responseJSON?.message || 'Error', 'error');
-                },
-                complete: function() {
-                    btn.prop('disabled', false).html('<i class="fas fa-plus mr-2"></i> TAMBAH INDIKATOR');
-                }
-            });
-        });
-
-        // Delete indicator
-        $(document).on('click', '.btn-delete-indicator', function() {
-            let id = $(this).data('id');
-            Swal.fire({
-                title: 'Hapus Indikator?',
-                text: 'Indikator ini akan dihapus permanen.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#f5365c',
-                cancelButtonText: 'Batal',
-                confirmButtonText: 'Ya, Hapus!'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: "{{ url('admin/performance/indicators') }}/" + id,
-                        type: 'DELETE',
-                        data: { _token: '{{ csrf_token() }}' },
-                        success: function(res) {
-                            $('#indicator-' + id).slideUp(300, function() { $(this).remove(); });
-                            Swal.fire({ icon: 'success', title: 'Dihapus!', text: res.message, timer: 1500, showConfirmButton: false });
-                        },
-                        error: function(err) {
-                            Swal.fire('Gagal!', err.responseJSON?.message || 'Error', 'error');
-                        }
-                    });
-                }
-            });
-        });
-    });
-</script>
+    </script>
 @endpush

@@ -139,6 +139,16 @@
                 </div>
             </div>
         </div>
+        <div class="form-group">
+            <label for="google_maps_embed">Google Maps Embed URL</label>
+            <textarea class="form-control @error('google_maps_embed') is-invalid @enderror" name="google_maps_embed" id="google_maps_embed" rows="2" placeholder="https://www.google.com/maps/embed?pb=... atau tempel kode <iframe> dari Google Maps">{{ old('google_maps_embed') ?? $setting->google_maps_embed }}</textarea>
+            <small class="form-text text-muted">
+                Buka Google Maps &rarr; cari lokasi madrasah &rarr; klik <strong>Bagikan (Share)</strong> &rarr; <strong>Sematkan peta (Embed a map)</strong> &rarr; salin dan tempel di sini.
+            </small>
+            @error('google_maps_embed')
+                <span class="invalid-feedback">{{ $message }}</span>
+            @enderror
+        </div>
 
         <x-slot name="footer">
             <button type="reset" class="btn btn-dark">Reset</button>

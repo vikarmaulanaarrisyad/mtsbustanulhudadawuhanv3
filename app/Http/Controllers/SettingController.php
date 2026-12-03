@@ -28,7 +28,8 @@ class SettingController extends Controller
             'province' => 'nullable',
             'company_name' => 'required',
             'short_description' => 'required',
-            'keyword' => 'nullable'
+            'keyword' => 'nullable',
+            'google_maps_embed' => 'nullable|string'
         ];
 
         if ($request->has('pills') && $request->pills == 'logo') {
@@ -99,7 +100,8 @@ class SettingController extends Controller
             'province' => 'nullable',
             'company_name' => 'required',
             'short_description' => 'required',
-            'keyword' => 'nullable'
+            'keyword' => 'nullable',
+            'google_maps_embed' => 'nullable|string'
         ];
 
         if ($request->has('pills') && $request->pills == 'logo') {
@@ -176,6 +178,11 @@ class SettingController extends Controller
         }
 
         $data = $request->except('path_image', 'path_image_header', 'path_breadcrumb', 'path_image_footer');
+
+        // Jika admin menempelkan tag <iframe ... src="..."> lengkap dari Google Maps, ekstrak URL src-nya otomatis
+        if (!empty($data['google_maps_embed']) && preg_match('/src=["\']([^"\']+)["\']/i', $data['google_maps_embed'], $matches)) {
+            $data['google_maps_embed'] = trim($matches[1]);
+        }
 
         // Auto-increment PWA version when PWA settings change → triggers SW update on all devices
         if ($request->has('pills') && $request->pills == 'pwa') {

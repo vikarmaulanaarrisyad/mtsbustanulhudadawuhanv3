@@ -20,6 +20,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StudentsExport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Setting;
+use Yajra\DataTables\Facades\DataTables;
 
 class StudentController extends Controller
 {
@@ -28,18 +29,26 @@ class StudentController extends Controller
      */
     public function index()
     {
-        $academicYears = AcademicYear::orderBy('academic_year', 'desc')->get();
-        $classGroups = ClassGroup::orderBy('class_group')->orderBy('sub_class_group')->get();
-        $studentStatuses = StudentStatus::all();
+        $academicYears = AcademicYear::select(['id', 'academic_year'])->orderBy('academic_year', 'desc')->get();
+        $classGroups = ClassGroup::select(['id', 'class_group', 'sub_class_group'])->orderBy('class_group')->orderBy('sub_class_group')->get();
+        $studentStatuses = StudentStatus::select(['id', 'student_status_name'])->orderBy('id')->get();
         $residences = Residence::all();
         $educations = Education::all();
         $monthlyIncomes = MonthlyIncome::all();
 
-        $totalStudents = Student::count();
-        $activeStudents = Student::where('is_active', true)->count();
-        $alumniCount = Student::where('student_status_id', 2)->count();
-        $male = Student::where('is_active', true)->where('jenis_kelamin', 'L')->count();
-        $female = Student::where('is_active', true)->where('jenis_kelamin', 'P')->count();
+        $summary = Student::selectRaw('
+            COUNT(*) as total_students,
+            SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active_students,
+            SUM(CASE WHEN student_status_id = 2 THEN 1 ELSE 0 END) as alumni_count,
+            SUM(CASE WHEN is_active = 1 AND jenis_kelamin = "L" THEN 1 ELSE 0 END) as male_count,
+            SUM(CASE WHEN is_active = 1 AND jenis_kelamin = "P" THEN 1 ELSE 0 END) as female_count
+        ')->first();
+
+        $totalStudents  = (int) ($summary->total_students ?? 0);
+        $activeStudents = (int) ($summary->active_students ?? 0);
+        $alumniCount    = (int) ($summary->alumni_count ?? 0);
+        $male           = (int) ($summary->male_count ?? 0);
+        $female         = (int) ($summary->female_count ?? 0);
 
         return view('admin.academic.students.index', compact(
             'academicYears',
@@ -61,59 +70,132 @@ class StudentController extends Controller
      */
     public function data(Request $request)
     {
-        $query = Student::with(['classGroup', 'academicYear', 'studentStatus'])
-            ->when(!$request->status_id, fn($q) => $q->where('is_active', true)) // Default only show active students
+        $query = Student::query()
+            ->select([
+                'id',
+                'nis',
+                'nisn',
+                'nama_lengkap',
+                'jenis_kelamin',
+                'student_class_group_id',
+                'academic_year_id',
+                'student_status_id',
+                'is_active',
+                'cbt_wave',
+                'cbt_session',
+                'created_at',
+            ])
+            ->with([
+                'classGroup:id,class_group,sub_class_group',
+                'academicYear:id,academic_year',
+                'studentStatus:id,student_status_name',
+            ])
+            ->when(!$request->status_id, fn($q) => $q->where('is_active', true))
+            ->when($request->status_id && $request->status_id !== 'all', fn($q) => $q->where('student_status_id', $request->status_id))
             ->when($request->academic_year_id, fn($q) => $q->where('academic_year_id', $request->academic_year_id))
-            ->when($request->class_group_id, function($q) use ($request) {
-                if ($request->class_group_id == 'none') {
+            ->when($request->class_group_id, function ($q) use ($request) {
+                if ($request->class_group_id === 'none') {
                     return $q->whereNull('student_class_group_id');
                 }
                 return $q->where('student_class_group_id', $request->class_group_id);
             })
-            ->when($request->status_id, fn($q) => $q->where('student_status_id', $request->status_id))
-            ->when($request->jenis_kelamin, fn($q) => $q->where('jenis_kelamin', $request->jenis_kelamin))
-            ->latest();
+            ->when($request->jenis_kelamin, fn($q) => $q->where('jenis_kelamin', $request->jenis_kelamin));
 
-        return datatables($query)
+        $summary = Student::selectRaw('
+            SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active_students,
+            SUM(CASE WHEN student_status_id = 2 THEN 1 ELSE 0 END) as alumni_count,
+            SUM(CASE WHEN is_active = 1 AND jenis_kelamin = "L" THEN 1 ELSE 0 END) as male_count,
+            SUM(CASE WHEN is_active = 1 AND jenis_kelamin = "P" THEN 1 ELSE 0 END) as female_count
+        ')->first();
+
+        return DataTables::eloquent($query)
             ->addIndexColumn()
-            ->addColumn('kelas', function ($student) {
-                return $student->kelas_lengkap;
+            ->filterColumn('nama_lengkap', function ($q, $keyword) {
+                $q->where(function ($sub) use ($keyword) {
+                    $sub->where('nama_lengkap', 'like', "%{$keyword}%")
+                        ->orWhere('nis', 'like', "%{$keyword}%")
+                        ->orWhere('nisn', 'like', "%{$keyword}%");
+                });
             })
-            ->addColumn('tahun_akademik', function ($student) {
-                return $student->academicYear->academic_year ?? '-';
+            ->addColumn('student_info', function ($student) {
+                $name = e($student->nama_lengkap);
+                $nis  = e($student->nis ?: '-');
+                $initial = e(strtoupper(mb_substr($student->nama_lengkap ?? 'S', 0, 2)));
+                $avatarBg = $student->jenis_kelamin === 'P'
+                    ? 'background: linear-gradient(135deg, #be185d, #ec4899);'
+                    : 'background: linear-gradient(135deg, #0b6e5e, #05352d);';
+
+                return '<div class="d-flex align-items-center" style="gap: 0.7rem;">'
+                    . '<div class="adm-avatar-chip" style="width: 36px; height: 36px; font-size: 0.75rem; flex-shrink: 0; ' . $avatarBg . '">' . $initial . '</div>'
+                    . '<div style="min-width: 0;">'
+                    . '<div class="font-weight-bold text-dark" style="line-height: 1.3;">' . $name . '</div>'
+                    . '<div class="text-muted" style="font-size: 0.75rem;">NIS: <span class="font-weight-semibold text-dark">' . $nis . '</span></div>'
+                    . '</div></div>';
+            })
+            ->addColumn('identity_info', function ($student) {
+                $nisn = e($student->nisn ?: '-');
+                $jkBadge = $student->jenis_kelamin === 'L'
+                    ? '<span class="badge badge-soft-blue"><i class="fas fa-mars mr-1"></i>Laki-laki</span>'
+                    : '<span class="badge badge-soft-rose"><i class="fas fa-venus mr-1"></i>Perempuan</span>';
+
+                return '<div class="d-flex flex-column align-items-start" style="gap: 0.25rem;">'
+                    . '<span class="text-muted" style="font-size: 0.78rem;">NISN: <strong class="text-dark">' . $nisn . '</strong></span>'
+                    . $jkBadge
+                    . '</div>';
+            })
+            ->addColumn('kelas', function ($student) {
+                $kelas = $student->classGroup
+                    ? '<span class="badge badge-soft-emerald"><i class="fas fa-door-open mr-1"></i>' . e($student->classGroup->class_group . ' ' . $student->classGroup->sub_class_group) . '</span>'
+                    : '<span class="badge badge-soft-amber"><i class="fas fa-exclamation-circle mr-1"></i>Belum Plotting</span>';
+                $ta = e($student->academicYear->academic_year ?? '-');
+
+                return '<div class="d-flex flex-column align-items-start" style="gap: 0.25rem;">'
+                    . $kelas
+                    . '<small class="text-muted">TA ' . $ta . '</small>'
+                    . '</div>';
+            })
+            ->addColumn('cbt_info', function ($student) {
+                $wave = (int) ($student->cbt_wave ?: 1);
+                $session = (int) ($student->cbt_session ?: 1);
+                return '<div class="d-flex flex-wrap" style="gap: 0.25rem;">'
+                    . '<span class="badge badge-soft-slate">Gel. ' . $wave . '</span>'
+                    . '<span class="badge badge-soft-blue">Sesi ' . $session . '</span>'
+                    . '</div>';
             })
             ->addColumn('status', function ($student) {
-                if (!$student->studentStatus) return '<span class="badge badge-secondary">-</span>';
-                $color = $student->is_active ? 'success' : 'danger';
-                return '<span class="badge badge-' . $color . '">' . $student->studentStatus->student_status_name . '</span>';
-            })
-            ->addColumn('jk_badge', function ($student) {
-                $color = $student->jenis_kelamin === 'L' ? 'info' : 'danger';
-                $label = $student->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan';
-                return '<span class="badge badge-' . $color . '">' . $label . '</span>';
+                if (!$student->studentStatus) {
+                    return '<span class="badge badge-soft-slate">-</span>';
+                }
+                $cls = $student->is_active ? 'badge-soft-emerald' : 'badge-soft-rose';
+                return '<span class="badge ' . $cls . '">' . e($student->studentStatus->student_status_name) . '</span>';
             })
             ->addColumn('action', function ($student) {
-                return '
-                <div class="btn-group">
-                    <button onclick="showDetail(' . $student->id . ')" class="btn btn-xs btn-info" title="Detail">
-                        <i class="fas fa-eye"></i>
-                    </button>
-                    <button onclick="editForm(`' . route('students.show', $student->id) . '`)" class="btn btn-xs" style="background-color:#6755a5; color:#fff;" title="Edit">
-                        <i class="fas fa-pencil-alt"></i>
-                    </button>
-                    <button onclick="printCard(' . $student->id . ')" class="btn btn-xs btn-success" title="Cetak NISN">
-                        <i class="fas fa-id-card"></i>
-                    </button>
-                    <button onclick="deleteData(`' . route('students.destroy', $student->id) . '`, `' . $student->nama_lengkap . '`)" class="btn btn-xs" style="background-color:#d81b60; color:#fff;" title="Hapus">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </div>';
+                $showUrl    = e(route('students.show', $student->id));
+                $destroyUrl = e(route('students.destroy', $student->id));
+                $safeName   = e(addslashes($student->nama_lengkap ?? 'Siswa'));
+
+                return '<div class="d-inline-flex align-items-center" style="gap: 0.3rem;">'
+                    . '<button type="button" onclick="showDetail(' . (int) $student->id . ')" class="btn btn-sm btn-adm-icon" title="Detail Siswa">'
+                    . '<i class="fas fa-eye text-info"></i></button>'
+                    . '<button type="button" onclick="editForm(\'' . $showUrl . '\')" class="btn btn-sm btn-adm-icon" title="Edit Siswa">'
+                    . '<i class="fas fa-pen text-primary"></i></button>'
+                    . '<button type="button" onclick="printCard(' . (int) $student->id . ')" class="btn btn-sm btn-adm-icon" title="Cetak Kartu NISN">'
+                    . '<i class="fas fa-id-card text-success"></i></button>'
+                    . '<button type="button" onclick="deleteData(\'' . $destroyUrl . '\', \'' . $safeName . '\')" class="btn btn-sm btn-adm-icon" title="Hapus Siswa">'
+                    . '<i class="fas fa-trash text-danger"></i></button>'
+                    . '</div>';
             })
             ->addColumn('select_checkbox', function ($student) {
-                return '<input type="checkbox" class="select-row" value="' . $student->id . '">';
+                return '<input type="checkbox" class="select-row" value="' . (int) $student->id . '" aria-label="Pilih siswa">';
             })
-            ->escapeColumns([])
-            ->make(true);
+            ->rawColumns(['select_checkbox', 'student_info', 'identity_info', 'kelas', 'cbt_info', 'status', 'action'])
+            ->with('stats', [
+                'active' => (int) ($summary->active_students ?? 0),
+                'alumni' => (int) ($summary->alumni_count ?? 0),
+                'male'   => (int) ($summary->male_count ?? 0),
+                'female' => (int) ($summary->female_count ?? 0),
+            ])
+            ->toJson();
     }
 
     /**

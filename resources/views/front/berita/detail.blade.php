@@ -29,10 +29,11 @@
             @if ($post->categories->isNotEmpty())
                 <div class="d-flex flex-wrap justify-content-center mb-3" style="gap: 8px;">
                     @foreach ($post->categories as $cat)
-                        <span class="badge px-3 py-2 rounded-pill"
-                              style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;">
+                        <a href="{{ route('front.berita', ['category' => $cat->category_slug]) }}"
+                           class="badge px-3 py-2 rounded-pill text-decoration-none"
+                           style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;">
                             <i class="fas fa-folder-open mr-1"></i> {{ $cat->category_name }}
-                        </span>
+                        </a>
                     @endforeach
                 </div>
             @endif
@@ -269,10 +270,10 @@
                             <div class="sidebar-body">
                                 <div class="d-flex flex-wrap" style="gap: 8px;">
                                     @foreach ($sidebarCategories as $cat)
-                                        <span class="tag-chip">
+                                        <a href="{{ route('front.berita', ['category' => $cat->category_slug]) }}" class="tag-chip">
                                             {{ $cat->category_name }}
                                             <span class="badge badge-pill" style="background: rgba(11,110,94,0.12); color: var(--brand-primary);">{{ $cat->posts_count }}</span>
-                                        </span>
+                                        </a>
                                     @endforeach
                                 </div>
                             </div>

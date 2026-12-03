@@ -18,9 +18,10 @@
     <meta name="apple-mobile-web-app-title" content="{{ $setting->pwa_short_name ?? 'Madrasah' }}">
     <link rel="apple-touch-icon" href="/storage/pwa/icons/icon-192x192.png?v={{ $setting->pwa_version ?? '1.0.0' }}">
 
-    <!-- Google Font: Source Sans Pro -->
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <!-- Google Font: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="{{ asset('/AdminLTE/plugins/fontawesome-free/css/all.min.css') }}">
     <!-- Ionicons -->
@@ -38,8 +39,9 @@
     @stack('css_vendor')
 
     <!-- Theme style -->
-    {{--  <link rel="stylesheet" href="{{ asset('/AdminLTE/dist/css/adminlte.min.css') }}">  --}}
     <link rel="stylesheet" href="{{ asset('AdminLTE/dist/css/adminlte.min.css?v=3.2.0') }}">
+    <!-- Modern Admin UI System -->
+    <link rel="stylesheet" href="{{ asset('css/admin-modern.css') }}?v=1.0">
 
 
     <style>
@@ -177,9 +179,11 @@
                             </nav>
                             <h1 class="m-0 font-weight-bold text-dark header-title-premium">@yield('title')</h1>
                         </div>
-                        <div class="header-date-premium d-none d-md-block text-right">
-                            <span class="text-muted small font-weight-bold uppercase letter-spacing-1">Hari Ini</span>
-                            <p class="mb-0 font-weight-bold text-dark">{{ tanggal_indonesia(date('Y-m-d'), true) }}</p>
+                        <div class="d-none d-md-block">
+                            <span class="header-date-pill">
+                                <i class="far fa-calendar-alt"></i>
+                                <span>{{ tanggal_indonesia(date('Y-m-d'), true) }}</span>
+                            </span>
                         </div>
                     </div>
                 </div><!-- /.container-fluid -->
@@ -239,9 +243,6 @@
 
     <!-- AdminLTE App -->
     <script src="{{ asset('AdminLTE/dist/js/adminlte.js?v=3.2.0') }}"></script>
-    @if(request()->is('dashboard*') || request()->is('admin/dashboard*'))
-        <script src="{{ asset('AdminLTE/dist/js/pages/dashboard.js') }}"></script>
-    @endif
 
     <script src="{{ asset('/js/custom.js') }}"></script>
     <script>

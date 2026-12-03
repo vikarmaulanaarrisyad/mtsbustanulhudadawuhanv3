@@ -1,24 +1,22 @@
-<div class="modal fade animate__animated animate__zoomIn" id="modal-form" tabindex="-1" role="dialog" aria-labelledby="modal-form">
-    <div class="modal-dialog modal-xl" role="document">
-        <form action="" method="post" class="form-horizontal" id="teacherForm">
+<div class="modal fade" id="modal-form" tabindex="-1" role="dialog" aria-labelledby="modal-form">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <form action="" method="post" class="form-horizontal w-100" id="teacherForm">
             @csrf
             @method('post')
 
             <div class="modal-content border-0 shadow-lg-premium" style="border-radius: 20px; overflow: hidden;">
-                <!-- MODAL HEADER WITH TEAL GRADIENT -->
-                <div class="modal-header bg-gradient-info text-white border-0 py-4 position-relative">
+                <!-- MODAL HEADER WITH EMERALD GRADIENT -->
+                <div class="modal-header text-white border-0 py-4 position-relative" style="background: linear-gradient(135deg, var(--adm-darker), var(--adm-primary));">
                     <div class="position-relative" style="z-index: 1;">
-                        <h5 class="modal-title font-weight-bold mb-0">
-                            <i class="fas fa-user-tie mr-2"></i> 
-                            Data Guru & Tenaga Kependidikan
+                        <h5 class="modal-title font-weight-bold text-white mb-0">
+                            <i class="fas fa-user-tie mr-2 text-warning"></i>
+                            Data Guru &amp; Tenaga Kependidikan
                         </h5>
-                        <p class="mb-0 opacity-8 small">Masukkan informasi profil profesional staf pengajar.</p>
+                        <p class="mb-0 small" style="color: rgba(255,255,255,0.82);">Masukkan informasi profil profesional, kepegawaian, dan penggajian.</p>
                     </div>
                     <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
-                    <!-- Decorative Circle -->
-                    <div class="bg-circle-header"></div>
                 </div>
 
                 <div class="modal-body p-0 bg-light-soft">
@@ -248,10 +246,10 @@
                     </div>
                 </div>
 
-                <div class="modal-footer border-0 p-4 bg-white">
-                    <button type="button" class="btn btn-light rounded-pill px-4 font-weight-bold shadow-xs" data-dismiss="modal">BATAL</button>
-                    <button type="submit" id="submitBtn" class="btn btn-info rounded-pill px-5 font-weight-bold shadow-info-light">
-                        <i class="fas fa-save mr-2"></i> SIMPAN DATA
+                <div class="modal-footer border-top py-3 px-4 bg-white">
+                    <button type="button" class="btn btn-light border rounded-pill px-4 font-weight-bold" data-dismiss="modal">Batal</button>
+                    <button type="submit" id="submitBtn" class="btn text-white rounded-pill px-5 font-weight-bold" style="background: var(--adm-primary); box-shadow: 0 6px 16px rgba(11,110,94,0.25);">
+                        <i class="fas fa-save mr-2"></i> Simpan Data
                     </button>
                 </div>
             </div>
@@ -283,16 +281,15 @@
         padding-left: 5px !important;
         height: 50px !important;
     }
-    .input-group-premium:focus-within { border-color: #17a2b8; box-shadow: 0 0 15px rgba(23,162,184,0.1); }
-    .input-group-premium:focus-within i { color: #17a2b8; }
+    .input-group-premium:focus-within { border-color: var(--adm-primary); box-shadow: 0 0 0 4px rgba(11,110,94,0.1); }
+    .input-group-premium:focus-within i { color: var(--adm-primary); }
 
-    .shadow-info-light { box-shadow: 0 4px 15px rgba(23,162,184,0.3); }
     .uppercase { text-transform: uppercase; letter-spacing: 0.5px; }
 
     /* Custom Tabs */
-    .nav-tabs .nav-link { color: #a0aec0; border: none; border-bottom: 3px solid transparent; transition: all 0.3s; }
-    .nav-tabs .nav-link:hover { color: #17a2b8; }
-    .nav-tabs .nav-link.active { color: #17a2b8; border-bottom: 3px solid #17a2b8; background: transparent; }
+    .nav-tabs .nav-link { color: #64748b; border: none; border-bottom: 3px solid transparent; transition: all 0.25s; }
+    .nav-tabs .nav-link:hover { color: var(--adm-primary); }
+    .nav-tabs .nav-link.active { color: var(--adm-primary); border-bottom: 3px solid var(--adm-primary); background: transparent; }
 
     /* Tab sticky - isi konten saja yang scroll, tab tetap di atas */
     #modal-form .modal-body { overflow: hidden !important; padding: 0 !important; }

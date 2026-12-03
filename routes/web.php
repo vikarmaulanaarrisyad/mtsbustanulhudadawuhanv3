@@ -79,6 +79,8 @@ Route::get('/sw.js', [PwaController::class, 'serviceWorker']);
 Route::get('/', [FrontController::class, 'index'])->name('front.index');
 Route::get('/berita', [FrontController::class, 'berita'])->name('front.berita');
 Route::get('/prestasi', [FrontController::class, 'achievements'])->name('front.achievements');
+Route::get('/guru-staf', [FrontController::class, 'teachers'])->name('front.teachers');
+Route::get('/galeri', [FrontController::class, 'gallery'])->name('front.gallery');
 
 // Public Graduation Checker Routes
 Route::get('/cek-kelulusan', [PublicGraduationController::class, 'index'])->name('public.graduation');
@@ -101,6 +103,8 @@ Route::post('/ppdb/process-verify', [\App\Http\Controllers\Ppdb\PpdbVerification
 Route::get('/admin/ppdb/scanner', [\App\Http\Controllers\Ppdb\PpdbVerificationController::class, 'scanner'])->name('ppdb.scanner');
 
 // Document Verification (Public)
+Route::get('/verify', [\App\Http\Controllers\VerificationController::class, 'index'])->name('verify.index');
+Route::post('/verify', [\App\Http\Controllers\VerificationController::class, 'search'])->name('verify.search');
 Route::get('/verify/{code}', [\App\Http\Controllers\VerificationController::class, 'verify'])->name('verify.document');
 
 // QR Login for CBT
@@ -109,6 +113,9 @@ Route::get('/cbt/login-qr/{token}', [\App\Http\Controllers\Student\CbtController
 Route::group(['middleware' => ['auth']], function () {
     Route::group(['prefix' => 'admin', 'middleware' => ['role_or_permission:dashboard.admin|Super Admin|Admin']], function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+        Route::get('/dashboard/data/attendances', [AdminDashboardController::class, 'attendancesData'])->name('admin.dashboard.data.attendances');
+        Route::get('/dashboard/data/students', [AdminDashboardController::class, 'studentsData'])->name('admin.dashboard.data.students');
+        Route::get('/dashboard/data/ppdb', [AdminDashboardController::class, 'ppdbData'])->name('admin.dashboard.data.ppdb');
         Route::get('/workflow', [\App\Http\Controllers\Admin\WorkflowController::class, 'index'])->name('admin.workflow');
         Route::post('/workflow/activate', [\App\Http\Controllers\Admin\WorkflowController::class, 'activate'])->name('admin.workflow.activate');
         Route::post('/workflow/reset', [\App\Http\Controllers\Admin\WorkflowController::class, 'reset'])->name('admin.workflow.reset');
@@ -123,11 +130,13 @@ Route::group(['middleware' => ['auth']], function () {
         // Performance Assessment (PKG)
         Route::prefix('performance')->group(function () {
             Route::get('/', [\App\Http\Controllers\Admin\PerformanceController::class, 'index'])->name('performance.index');
+            Route::get('/data', [\App\Http\Controllers\Admin\PerformanceController::class, 'rankingsData'])->name('performance.data');
             Route::get('/create', [\App\Http\Controllers\Admin\PerformanceController::class, 'create'])->name('performance.create');
             Route::post('/store', [\App\Http\Controllers\Admin\PerformanceController::class, 'store'])->name('performance.store');
             Route::post('/indicators/import', [\App\Http\Controllers\Admin\PerformanceController::class, 'importIndicators'])->name('performance.indicators.import');
             Route::get('/indicators/template', [\App\Http\Controllers\Admin\PerformanceController::class, 'downloadTemplate'])->name('performance.indicators.template');
             Route::get('/indicators', [\App\Http\Controllers\Admin\PerformanceController::class, 'manageIndicators'])->name('performance.indicators.manage');
+            Route::get('/indicators/data', [\App\Http\Controllers\Admin\PerformanceController::class, 'indicatorsData'])->name('performance.indicators.data');
             Route::post('/indicators/store-single', [\App\Http\Controllers\Admin\PerformanceController::class, 'storeSingleIndicator'])->name('performance.indicators.store-single');
             Route::delete('/indicators/{id}', [\App\Http\Controllers\Admin\PerformanceController::class, 'destroyIndicator'])->name('performance.indicators.destroy');
             

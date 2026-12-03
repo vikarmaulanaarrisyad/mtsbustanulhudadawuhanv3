@@ -314,6 +314,160 @@
         </div>
     </section>
 
+    {{-- 5B. PPDB LIVE & ALUR PENDAFTARAN --}}
+    <section id="ppdb" class="section-block section-surface-alt">
+        <div class="container">
+            <div class="row align-items-stretch">
+                {{-- Kolom Kiri: Info & Alur Pendaftaran --}}
+                <div class="col-lg-7 mb-4 mb-lg-0" data-aos="fade-right">
+                    <span class="ppdb-status-pill {{ $ppdbOpen ? 'is-open' : 'is-info' }}">
+                        @if ($ppdbOpen)
+                            <span class="ppdb-live-dot"></span>
+                            <span>PPDB Online Sedang Dibuka</span>
+                        @else
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>Informasi PPDB Online</span>
+                        @endif
+                    </span>
+
+                    <h2 class="section-title mb-2">
+                        Penerimaan Peserta Didik Baru
+                        <span style="color: var(--brand-primary);">
+                            {{ $academicYear->academic_year ?? (date('Y') . '/' . (date('Y') + 1)) }}
+                        </span>
+                    </h2>
+                    <p class="text-muted mb-3" style="max-width: 600px;">
+                        Proses pendaftaran siswa baru {{ $schoolName }} kini lebih mudah, transparan, dan dapat dipantau secara langsung dari rumah.
+                    </p>
+
+                    @if (isset($activePhase) && $activePhase)
+                        <div class="ppdb-phase-strip">
+                            <span class="ppdb-phase-badge">
+                                <i class="fas fa-flag"></i> {{ $activePhase->phase_name }}
+                            </span>
+                            @if ($activePhase->phase_start_date && $activePhase->phase_end_date)
+                                <span class="ppdb-phase-badge">
+                                    <i class="far fa-calendar-alt"></i>
+                                    {{ \Carbon\Carbon::parse($activePhase->phase_start_date)->translatedFormat('d M') }} &ndash; {{ \Carbon\Carbon::parse($activePhase->phase_end_date)->translatedFormat('d M Y') }}
+                                </span>
+                            @endif
+                            @if (($totalQuota ?? 0) > 0)
+                                <span class="ppdb-phase-badge">
+                                    <i class="fas fa-users"></i> Kuota: {{ $totalQuota }} Siswa
+                                </span>
+                            @endif
+                        </div>
+                    @endif
+
+                    {{-- 4 Langkah Mudah --}}
+                    <div class="row mb-4">
+                        <div class="col-sm-6 mb-3">
+                            <div class="ppdb-step-card">
+                                <div class="ppdb-step-num">1</div>
+                                <div>
+                                    <h6 class="font-weight-bold mb-1" style="font-size: 0.94rem;">Buat Akun PPDB</h6>
+                                    <p class="text-muted small mb-0">Registrasi akun calon siswa baru melalui formulir online.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <div class="ppdb-step-card">
+                                <div class="ppdb-step-num">2</div>
+                                <div>
+                                    <h6 class="font-weight-bold mb-1" style="font-size: 0.94rem;">Lengkapi Biodata</h6>
+                                    <p class="text-muted small mb-0">Isi data diri, asal sekolah, dan unggah berkas persyaratan.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 mb-3 mb-sm-0">
+                            <div class="ppdb-step-card">
+                                <div class="ppdb-step-num">3</div>
+                                <div>
+                                    <h6 class="font-weight-bold mb-1" style="font-size: 0.94rem;">Verifikasi Panitia</h6>
+                                    <p class="text-muted small mb-0">Berkas diperiksa secara transparan oleh panitia PPDB.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="ppdb-step-card">
+                                <div class="ppdb-step-num">4</div>
+                                <div>
+                                    <h6 class="font-weight-bold mb-1" style="font-size: 0.94rem;">Pantau & Daftar Ulang</h6>
+                                    <p class="text-muted small mb-0">Cek peringkat seleksi secara real-time dan cetak bukti lulus.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                        <a href="{{ route('register') }}" class="btn-brand">
+                            <i class="fas fa-user-plus"></i> Daftar PPDB Sekarang
+                        </a>
+                        <a href="{{ route('front.ppdb_monitoring') }}" class="btn-brand-outline">
+                            <i class="fas fa-chart-line"></i> Monitoring Seleksi
+                        </a>
+                        <a href="{{ route('front.ppdb_check') }}" class="read-more-link ml-1">
+                            Cek Status <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Kolom Kanan: Pendaftar Terbaru (Live) --}}
+                <div class="col-lg-5" data-aos="fade-left">
+                    <div class="ppdb-live-card">
+                        <div class="ppdb-live-header">
+                            <div>
+                                <div class="font-weight-bold" style="font-size: 1rem;">
+                                    <i class="fas fa-user-check text-warning mr-2"></i>Pendaftar Terbaru
+                                </div>
+                                <small style="color: rgba(255,255,255,0.78);">Nama disamarkan demi keamanan privasi</small>
+                            </div>
+                            <span class="badge badge-pill px-3 py-1" style="background: rgba(255,255,255,0.16); color: #fde68a; font-size: 0.72rem;">
+                                LIVE
+                            </span>
+                        </div>
+
+                        <div class="flex-grow-1">
+                            @forelse ($ppdbRegistrants as $reg)
+                                <div class="ppdb-registrant-row">
+                                    <div class="author-avatar" style="width: 38px; height: 38px; font-size: 0.85rem;">
+                                        {{ strtoupper(substr($reg->masked_name ?: 'P', 0, 1)) }}
+                                    </div>
+                                    <div class="flex-grow-1" style="min-width: 0;">
+                                        <div class="font-weight-bold text-dark small text-truncate">{{ $reg->masked_name }}</div>
+                                        <small class="text-muted d-block text-truncate">{{ $reg->asal_sekolah ?: 'Calon Peserta Didik' }}</small>
+                                    </div>
+                                    <small class="text-muted text-nowrap" style="font-size: 0.75rem;">
+                                        {{ $reg->created_at ? $reg->created_at->diffForHumans() : '' }}
+                                    </small>
+                                </div>
+                            @empty
+                                <div class="p-5 text-center">
+                                    <div class="empty-state-icon mx-auto mb-3" style="background: var(--brand-soft); color: var(--brand-primary);">
+                                        <i class="fas fa-user-graduate"></i>
+                                    </div>
+                                    <h6 class="font-weight-bold mb-1">Pendaftaran Telah Siap</h6>
+                                    <p class="text-muted small mb-3">
+                                        Jadilah pendaftar pertama untuk Tahun Pelajaran {{ $academicYear->academic_year ?? (date('Y') . '/' . (date('Y') + 1)) }}.
+                                    </p>
+                                    <a href="{{ route('register') }}" class="btn-brand" style="padding: 9px 20px; font-size: 0.84rem;">
+                                        <i class="fas fa-arrow-right"></i> Mulai Daftar
+                                    </a>
+                                </div>
+                            @endforelse
+                        </div>
+
+                        <div class="p-3 bg-light border-top text-center">
+                            <a href="{{ route('front.ppdb_monitoring') }}" class="read-more-link justify-content-center">
+                                Lihat Peringkat & Kuota Selengkapnya <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     {{-- 6. BERITA & INFORMASI TERBARU --}}
     <section id="news" class="section-block section-surface-white">
         <div class="container">
@@ -422,12 +576,15 @@
     {{-- 8. GALERI & VIDEO PROFIL --}}
     <section id="galeri" class="section-block section-surface-white">
         <div class="container">
-            <div class="section-header text-center" data-aos="fade-up">
-                <span class="section-eyebrow"><i class="fas fa-images"></i> Dokumentasi</span>
-                <h2 class="section-title">Galeri & Video Profil Madrasah</h2>
-                <p class="section-subtitle">
-                    Potret suasana belajar, kegiatan siswa, serta profil singkat lingkungan madrasah kami.
-                </p>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5" style="gap: 16px;" data-aos="fade-up">
+                <div>
+                    <span class="section-eyebrow"><i class="fas fa-images"></i> Dokumentasi</span>
+                    <h2 class="section-title mb-1">Galeri & Video Profil Madrasah</h2>
+                    <p class="section-subtitle">Potret suasana belajar, kegiatan siswa, serta profil singkat lingkungan madrasah kami.</p>
+                </div>
+                <a href="{{ route('front.gallery') }}" class="btn-brand-outline">
+                    Lihat Semua Galeri <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
 
             <div class="row align-items-stretch">
@@ -676,11 +833,21 @@
                 </div>
 
                 <div class="col-lg-8" data-aos="fade-left">
+                    @php
+                        $rawMap = trim((string) ($site_setting->google_maps_embed ?? ''));
+                        if ($rawMap !== '' && preg_match('/src=["\']([^"\']+)["\']/i', $rawMap, $mapMatch)) {
+                            $mapSrc = trim($mapMatch[1]);
+                        } elseif ($rawMap !== '') {
+                            $mapSrc = $rawMap;
+                        } else {
+                            $mapSrc = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.044078515333!2d110.41496341477567!3d-7.868699694322847!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zN8KwNTInMDcuMyJTIDExMMKwMjQnNTQuMCJF!5e0!3m2!1sid!2sid!4v1631010101010!5m2!1sid!2sid';
+                        }
+                    @endphp
                     <div class="map-frame-card">
                         <iframe class="w-100 h-100" style="min-height: 380px; border: 0; display: block;"
                             title="Peta Lokasi {{ $schoolName }}"
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.044078515333!2d110.41496341477567!3d-7.868699694322847!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zN8KwNTInMDcuMyJTIDExMMKwMjQnNTQuMCJF!5e0!3m2!1sid!2sid!4v1631010101010!5m2!1sid!2sid"
-                            allowfullscreen loading="lazy"></iframe>
+                            src="{{ $mapSrc }}"
+                            allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                     </div>
                 </div>
             </div>

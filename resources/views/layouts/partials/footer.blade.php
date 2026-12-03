@@ -1,7 +1,9 @@
-<footer class="main-footer">
-    <strong>Copyright &copy;2025 - {{ date('Y') }} <a href="/">{{ $setting->company_name }}</a>.</strong>
-    All rights reserved.
-    <div class="float-right d-none d-sm-inline-block">
-        <b>Version</b> 1.1
+<footer class="main-footer d-flex flex-wrap justify-content-between align-items-center">
+    <div>
+        <strong>&copy; {{ date('Y') }} <a href="{{ url('/') }}" style="color: var(--adm-primary);">{{ $setting->company_name ?? 'Madrasah' }}</a>.</strong>
+        Sistem Informasi Manajemen Madrasah.
+    </div>
+    <div class="d-none d-sm-inline-block text-muted">
+        <b>Smart Madrasah</b> v2.0
     </div>
 </footer>

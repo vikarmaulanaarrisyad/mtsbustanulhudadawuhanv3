@@ -9,82 +9,149 @@ use App\Models\StudentHistory;
 use App\Models\StudentStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\Facades\DataTables;
 
 class StudentPlacementController extends Controller
 {
     public function index()
     {
-        $academicYears = AcademicYear::with('semester')->orderBy('academic_year', 'desc')->get();
-        
-        // We get all class groups, but frontend will filter them
-        $classGroups = ClassGroup::orderBy('class_group')
+        $academicYears = AcademicYear::with('semester:id,semester_name')
+            ->select(['id', 'academic_year', 'semester_id'])
+            ->orderBy('academic_year', 'desc')
+            ->get();
+
+        // We get all class groups, frontend filters them by academic year & promotion level
+        $classGroups = ClassGroup::select(['id', 'academic_year_id', 'class_level', 'class_group', 'sub_class_group'])
+            ->orderBy('class_group')
             ->orderBy('sub_class_group')
             ->get();
 
-        $studentStatuses = StudentStatus::all();
-        
+        $studentStatuses = StudentStatus::select(['id', 'student_status_name'])->get();
+
         return view('admin.academic.placements.index', compact('academicYears', 'classGroups', 'studentStatuses'));
     }
 
     public function data(Request $request)
     {
-        $query = Student::with(['classGroup', 'academicYear', 'studentStatus', 'histories.classGroup'])
+        // Base query for accurate SQL-level KPI statistics (across all pages)
+        $baseQuery = Student::query()
             ->where('is_active', true)
-            ->when($request->placement_status, function($q) use ($request) {
-                if ($request->placement_status === 'unassigned') {
-                    return $q->whereNull('student_class_group_id');
-                } elseif ($request->placement_status === 'assigned') {
-                    return $q->whereNotNull('student_class_group_id');
-                }
-                return $q;
-            })
-            ->when($request->academic_year_id, function($q) use ($request) {
+            ->when($request->academic_year_id, function ($q) use ($request) {
                 if ($request->academic_year_id === 'none') {
                     return $q->whereNull('academic_year_id');
                 }
                 return $q->where('academic_year_id', $request->academic_year_id);
             })
             ->when($request->class_level, fn($q) => $q->where('current_class_level', $request->class_level))
-            ->when($request->status_id, fn($q) => $q->where('student_status_id', $request->status_id))
-            ->orderBy('nama_lengkap');
+            ->when($request->status_id, fn($q) => $q->where('student_status_id', $request->status_id));
 
-        return datatables($query)
-            ->addIndexColumn()
-            ->addColumn('checkbox', function ($s) {
-                return '<input type="checkbox" name="student_ids[]" value="' . $s->id . '" class="student-checkbox">';
-            })
-            ->addColumn('nama_lengkap', function($s) {
-                $genderIcon = $s->jenis_kelamin == 'L' 
-                    ? '<i class="fas fa-mars text-primary mr-1" title="Laki-laki"></i>' 
-                    : '<i class="fas fa-venus text-danger mr-1" title="Perempuan"></i>';
-                
-                return '<div class="d-flex align-items-center py-1">
-                            <div class="avatar-sm mr-3 bg-light rounded-circle d-flex align-items-center justify-content-center text-muted shadow-sm" style="width: 40px; height: 40px; border: 2px solid #fff;">
-                                <i class="fas fa-user"></i>
-                            </div>
-                            <div>
-                                <div class="font-weight-bold text-dark" style="font-size: 1.05rem;">' . $s->nama_lengkap . '</div>
-                                <div class="text-xs text-muted">' . $genderIcon . ' ' . ($s->nis ?? '-') . ' / ' . ($s->nisn ?? '-') . '</div>
-                            </div>
-                        </div>';
-            })
-            ->addColumn('kelas_info', function($s) {
-                $level = $s->current_class_level ? '<span class="badge badge-info shadow-xs px-2 py-1">Tingkat ' . $s->current_class_level . '</span>' : '<span class="badge badge-secondary px-2 py-1 text-xs">Belum ditentukan</span>';
-                
-                $lastHistory = $s->histories->whereNotNull('class_group_id')->sortByDesc('id')->first();
-                $lastClass = $lastHistory ? $lastHistory->classGroup->kelas_lengkap : '<span class="badge badge-light border text-xs">Siswa Baru</span>';
-                
-                return '<div class="mb-1">' . $level . '</div><div class="text-xs text-muted font-italic"><i class="fas fa-history mr-1"></i> ' . $lastClass . '</div>';
-            })
-            ->addColumn('placement_status', function($s) {
-                if ($s->student_class_group_id) {
-                    return '<span class="badge badge-success"><i class="fas fa-check mr-1"></i> ' . $s->kelas_lengkap . '</span>';
+        $summary = (clone $baseQuery)->selectRaw('
+            COUNT(*) as total_count,
+            SUM(CASE WHEN student_class_group_id IS NULL THEN 1 ELSE 0 END) as unassigned_count,
+            SUM(CASE WHEN student_class_group_id IS NOT NULL THEN 1 ELSE 0 END) as assigned_count
+        ')->first();
+
+        $query = (clone $baseQuery)
+            ->select([
+                'id',
+                'nis',
+                'nisn',
+                'nama_lengkap',
+                'jenis_kelamin',
+                'student_class_group_id',
+                'academic_year_id',
+                'student_status_id',
+                'current_class_level',
+            ])
+            ->with([
+                'classGroup:id,class_group,sub_class_group',
+                'academicYear:id,academic_year',
+                'studentStatus:id,student_status_name',
+                'histories' => function ($h) {
+                    $h->select(['id', 'student_id', 'class_group_id'])
+                        ->whereNotNull('class_group_id')
+                        ->latest('id')
+                        ->with('classGroup:id,class_group,sub_class_group');
+                },
+            ])
+            ->when($request->placement_status, function ($q) use ($request) {
+                if ($request->placement_status === 'unassigned') {
+                    return $q->whereNull('student_class_group_id');
+                } elseif ($request->placement_status === 'assigned') {
+                    return $q->whereNotNull('student_class_group_id');
                 }
-                return '<span class="badge badge-danger"><i class="fas fa-times mr-1"></i> Belum Ditempatkan</span>';
+                return $q;
+            });
+
+        return DataTables::eloquent($query)
+            ->addIndexColumn()
+            ->filterColumn('nama_lengkap', function ($q, $keyword) {
+                $q->where(function ($sub) use ($keyword) {
+                    $sub->where('nama_lengkap', 'like', "%{$keyword}%")
+                        ->orWhere('nis', 'like', "%{$keyword}%")
+                        ->orWhere('nisn', 'like', "%{$keyword}%");
+                });
             })
-            ->addColumn('status', fn($s) => $s->studentStatus->student_status_name ?? '-')
-            ->escapeColumns([])
-            ->make(true);
+            ->addColumn('checkbox', function ($s) {
+                return '<input type="checkbox" name="student_ids[]" value="' . (int) $s->id . '" class="student-checkbox" aria-label="Pilih siswa">';
+            })
+            ->addColumn('nis_display', function ($s) {
+                $nis = e($s->nis ?: '-');
+                $nisn = e($s->nisn ?: '-');
+                return '<div class="font-weight-semibold text-dark" style="font-size: 0.84rem;">' . $nis . '</div>'
+                    . '<small class="text-muted">NISN: ' . $nisn . '</small>';
+            })
+            ->addColumn('student_display', function ($s) {
+                $name = e($s->nama_lengkap);
+                $initial = e(strtoupper(mb_substr($s->nama_lengkap ?? 'S', 0, 2)));
+                $isFemale = $s->jenis_kelamin === 'P';
+                $avatarBg = $isFemale
+                    ? 'background: linear-gradient(135deg, #be185d, #ec4899);'
+                    : 'background: linear-gradient(135deg, #0b6e5e, #05352d);';
+                $genderBadge = $isFemale
+                    ? '<span class="badge badge-soft-rose"><i class="fas fa-venus mr-1"></i>Perempuan</span>'
+                    : '<span class="badge badge-soft-blue"><i class="fas fa-mars mr-1"></i>Laki-laki</span>';
+
+                return '<div class="d-flex align-items-center" style="gap: 0.7rem;">'
+                    . '<div class="adm-avatar-chip" style="width: 36px; height: 36px; font-size: 0.74rem; flex-shrink: 0; ' . $avatarBg . '">' . $initial . '</div>'
+                    . '<div style="min-width: 0;">'
+                    . '<div class="font-weight-bold text-dark" style="line-height: 1.3;">' . $name . '</div>'
+                    . '<div class="mt-1">' . $genderBadge . '</div>'
+                    . '</div></div>';
+            })
+            ->addColumn('kelas_info', function ($s) {
+                $level = $s->current_class_level
+                    ? '<span class="badge badge-soft-blue">Tingkat ' . e($s->current_class_level) . '</span>'
+                    : '<span class="badge badge-soft-slate">Belum ditentukan</span>';
+
+                $lastHistory = $s->histories->first();
+                if ($lastHistory && $lastHistory->classGroup) {
+                    $cg = $lastHistory->classGroup;
+                    $lastClass = '<span class="text-muted"><i class="fas fa-history mr-1"></i>' . e(trim($cg->class_group . ' ' . $cg->sub_class_group)) . '</span>';
+                } else {
+                    $lastClass = '<span class="text-muted"><i class="fas fa-sparkles mr-1"></i>Siswa Baru</span>';
+                }
+
+                return '<div class="d-flex flex-column align-items-start" style="gap: 0.25rem;">'
+                    . $level
+                    . '<small>' . $lastClass . '</small>'
+                    . '</div>';
+            })
+            ->addColumn('placement_status', function ($s) {
+                if ($s->student_class_group_id && $s->classGroup) {
+                    $label = e(trim($s->classGroup->class_group . ' ' . $s->classGroup->sub_class_group));
+                    return '<span class="badge badge-soft-emerald"><i class="fas fa-check-circle mr-1"></i>' . $label . '</span>';
+                }
+                return '<span class="badge badge-soft-amber"><i class="fas fa-clock mr-1"></i>Belum Ditempatkan</span>';
+            })
+            ->addColumn('status', fn($s) => e($s->studentStatus->student_status_name ?? '-'))
+            ->rawColumns(['checkbox', 'nis_display', 'student_display', 'kelas_info', 'placement_status'])
+            ->with('stats', [
+                'total'      => (int) ($summary->total_count ?? 0),
+                'unassigned' => (int) ($summary->unassigned_count ?? 0),
+                'assigned'   => (int) ($summary->assigned_count ?? 0),
+            ])
+            ->toJson();
     }
 
     public function store(Request $request)

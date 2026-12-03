@@ -4,109 +4,101 @@
 @section('subtitle', 'Akademik')
 
 @section('content')
-<!-- PREMIUM HEADER BANNER -->
-<div class="row">
-    <div class="col-12">
-        <div class="card shadow-lg border-0 mb-4 bg-gradient-info overflow-hidden position-relative" style="border-radius: 15px;">
-            <div class="card-body p-4 position-relative" style="z-index: 1;">
-                <div class="row align-items-center">
-                    <div class="col-md-8 text-white">
-                        <h2 class="font-weight-bold mb-1">
-                            <i class="fas fa-layer-group mr-2 animate__animated animate__fadeInLeft"></i> 
-                            Manajemen Penempatan Kelas
-                        </h2>
-                        <p class="mb-0 opacity-8 text-lg font-weight-light">
-                            Kelola alokasi siswa ke dalam rombongan belajar secara cerdas dengan fitur Plotting Otomatis & Promosi Berjenjang.
-                        </p>
-                    </div>
-                    <div class="col-md-4 text-right d-none d-md-block">
-                        <i class="fas fa-user-shield fa-8x opacity-2 shadow-icon"></i>
-                    </div>
-                </div>
+<div class="adm-hero-banner mb-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between" style="gap: 1rem;">
+        <div>
+            <div class="adm-hero-pill">
+                <i class="fas fa-layer-group"></i> Plotting &amp; Promosi Berjenjang &bull; Server-Side
             </div>
-            <!-- Decorative Circles -->
-            <div class="bg-circle-1"></div>
-            <div class="bg-circle-2"></div>
+            <h1 class="adm-hero-title">Manajemen Penempatan Rombel</h1>
+            <p class="adm-hero-sub">
+                Kelola alokasi siswa ke rombongan belajar secara manual maupun otomatis seimbang gender dengan paginasi server-side.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center" style="gap: 0.55rem;">
+            <a href="{{ route('students.index') }}" class="adm-hero-action">
+                <i class="fas fa-user-friends"></i> Data Induk Siswa
+            </a>
         </div>
     </div>
 </div>
 
-<!-- STATISTICS WIDGETS (GLASSMORPHISM STYLE) -->
-<div class="row mb-4 animate__animated animate__fadeInUp">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm info-card overflow-hidden" style="border-radius: 12px; border-left: 5px solid #ffc107 !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-sm font-weight-bold text-uppercase text-muted mb-1">Belum Ada Kelas</p>
-                        <h2 class="font-weight-bold mb-0 text-warning counter-value" id="stat_unassigned">-</h2>
-                    </div>
-                    <div class="icon-shape bg-soft-warning rounded-circle p-3">
-                        <i class="fas fa-user-clock text-warning fa-lg"></i>
-                    </div>
+{{-- EXECUTIVE KPI CARDS --}}
+<div class="row mb-4">
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="adm-kpi-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div>
+                    <div class="adm-kpi-label">Belum Ada Kelas</div>
+                    <div class="adm-kpi-value" id="stat_unassigned">0</div>
+                    <div class="adm-kpi-sub">Menunggu plotting rombel</div>
                 </div>
-                <div class="progress progress-xs mt-3 bg-light">
-                    <div class="progress-bar bg-warning" style="width: 70%"></div>
+                <div class="adm-kpi-icon amber">
+                    <i class="fas fa-user-clock"></i>
                 </div>
+            </div>
+            <div class="adm-progress-bar-track" style="height: 6px;">
+                <div class="adm-progress-bar-fill" id="bar_unassigned" style="width: 0%; background: linear-gradient(90deg, #f59e0b, #d97706);"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="adm-kpi-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div>
+                    <div class="adm-kpi-label">Sudah Berkelas</div>
+                    <div class="adm-kpi-value" id="stat_assigned">0</div>
+                    <div class="adm-kpi-sub">Sudah teralokasi ke rombel</div>
+                </div>
+                <div class="adm-kpi-icon emerald">
+                    <i class="fas fa-user-check"></i>
+                </div>
+            </div>
+            <div class="adm-progress-bar-track" style="height: 6px;">
+                <div class="adm-progress-bar-fill" id="bar_assigned" style="width: 0%;"></div>
             </div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm info-card overflow-hidden" style="border-radius: 12px; border-left: 5px solid #28a745 !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-sm font-weight-bold text-uppercase text-muted mb-1">Sudah Berkelas</p>
-                        <h2 class="font-weight-bold mb-0 text-success counter-value" id="stat_assigned">-</h2>
-                    </div>
-                    <div class="icon-shape bg-soft-success rounded-circle p-3">
-                        <i class="fas fa-user-check text-success fa-lg"></i>
-                    </div>
+        <div class="adm-kpi-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div>
+                    <div class="adm-kpi-label">Total Siswa Terfilter</div>
+                    <div class="adm-kpi-value" id="stat_total">0</div>
+                    <div class="adm-kpi-sub">Sesuai filter TA &amp; tingkat aktif</div>
                 </div>
-                <div class="progress progress-xs mt-3 bg-light">
-                    <div class="progress-bar bg-success" style="width: 45%"></div>
+                <div class="adm-kpi-icon blue">
+                    <i class="fas fa-users"></i>
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm info-card overflow-hidden" style="border-radius: 12px; border-left: 5px solid #007bff !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-sm font-weight-bold text-uppercase text-muted mb-1">Total Terfilter</p>
-                        <h2 class="font-weight-bold mb-0 text-primary counter-value" id="stat_total">-</h2>
-                    </div>
-                    <div class="icon-shape bg-soft-primary rounded-circle p-3">
-                        <i class="fas fa-users text-primary fa-lg"></i>
-                    </div>
-                </div>
-                <div class="progress progress-xs mt-3 bg-light">
-                    <div class="progress-bar bg-primary" style="width: 100%"></div>
-                </div>
+            <div class="adm-progress-bar-track" style="height: 6px;">
+                <div class="adm-progress-bar-fill" style="width: 100%; background: linear-gradient(90deg, #2563eb, #3b82f6);"></div>
             </div>
         </div>
     </div>
 </div>
 
 <div class="row">
-    <!-- LEFT SIDEBAR: FILTERS & TOOLS -->
-    <div class="col-xl-4 col-lg-5 animate__animated animate__fadeInLeft">
-        
-        <!-- STEP 1: CONFIGURATION -->
-        <div class="card shadow-sm border-0 mb-4 premium-card">
-            <div class="card-header bg-white py-3 border-bottom-0">
-                <h5 class="card-title font-weight-bold text-dark mb-0">
-                    <span class="step-badge mr-2">1</span> Konfigurasi Filter
-                </h5>
+    {{-- LEFT SIDEBAR: 3-STEP CONTROLS --}}
+    <div class="col-xl-4 col-lg-5 mb-4">
+        {{-- STEP 1: FILTER --}}
+        <div class="adm-panel mb-3">
+            <div class="adm-panel-header py-3">
+                <div class="d-flex align-items-center" style="gap: 0.65rem;">
+                    <span class="pl-step-badge">1</span>
+                    <div>
+                        <h5 class="adm-panel-title">Konfigurasi Filter</h5>
+                        <p class="adm-panel-sub">Saring daftar siswa yang akan di-plotting</p>
+                    </div>
+                </div>
             </div>
-            <div class="card-body pt-0">
+            <div class="adm-panel-body">
                 <div class="form-group mb-3">
-                    <label class="text-xs font-weight-bold text-uppercase text-muted">Tahun Pelajaran Target</label>
-                    <select id="filter_academic_year" class="form-control select2 custom-select-premium">
+                    <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Tahun Pelajaran Target</label>
+                    <select id="filter_academic_year" class="form-control select2">
                         @foreach($academicYears as $ay)
                             <option value="{{ $ay->id }}" {{ $loop->first ? 'selected' : '' }} data-text="{{ $ay->academic_year }}">
-                                {{ $ay->academic_year }} ({{ $ay->semester->semester_name }})
+                                {{ $ay->academic_year }} ({{ $ay->semester->semester_name ?? '-' }})
                             </option>
                         @endforeach
                     </select>
@@ -114,10 +106,10 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="form-group mb-3">
-                            <label class="text-xs font-weight-bold text-uppercase text-muted">Tingkat Kelas</label>
+                            <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Tingkat Kelas</label>
                             <select id="filter_class_level" class="form-control select2">
                                 <option value="">Semua</option>
-                                @for($i=1; $i<=12; $i++)
+                                @for($i = 1; $i <= 12; $i++)
                                     <option value="{{ $i }}" data-text="Kelas {{ $i }}">Kelas {{ $i }}</option>
                                 @endfor
                             </select>
@@ -125,7 +117,7 @@
                     </div>
                     <div class="col-6">
                         <div class="form-group mb-3">
-                            <label class="text-xs font-weight-bold text-uppercase text-muted">Status Plotting</label>
+                            <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Status Plotting</label>
                             <select id="filter_placement" class="form-control select2">
                                 <option value="unassigned" selected>Belum Plotting</option>
                                 <option value="assigned">Sudah Plotting</option>
@@ -134,32 +126,36 @@
                         </div>
                     </div>
                 </div>
-                <button type="button" onclick="refreshTable()" class="btn btn-info btn-block shadow-sm font-weight-bold py-2 btn-premium">
-                    <i class="fas fa-search-plus mr-2"></i> CARI DATA SISWA
+                <button type="button" onclick="refreshTable()" class="btn btn-adm-primary btn-block btn-sm py-2">
+                    <i class="fas fa-search mr-1"></i> Terapkan Filter Siswa
                 </button>
             </div>
         </div>
 
-        <!-- STEP 2: MANUAL PLACEMENT -->
-        <div class="card shadow-sm border-0 mb-4 premium-card border-left-success-thick">
-            <div class="card-header bg-white py-3 border-bottom-0">
-                <h5 class="card-title font-weight-bold text-success mb-0">
-                    <span class="step-badge bg-success mr-2">2</span> Penempatan Manual
-                </h5>
+        {{-- STEP 2: MANUAL PLACEMENT --}}
+        <div class="adm-panel mb-3">
+            <div class="adm-panel-header py-3">
+                <div class="d-flex align-items-center" style="gap: 0.65rem;">
+                    <span class="pl-step-badge emerald">2</span>
+                    <div>
+                        <h5 class="adm-panel-title">Penempatan Manual</h5>
+                        <p class="adm-panel-sub">Tempatkan siswa yang dicentang ke 1 rombel</p>
+                    </div>
+                </div>
             </div>
-            <div class="card-body pt-0">
+            <div class="adm-panel-body">
                 <form id="placementForm">
                     @csrf
                     <div class="form-group mb-3">
-                        <label class="text-xs font-weight-bold text-muted">TAHUN PELAJARAN TUJUAN</label>
+                        <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Tahun Pelajaran Tujuan</label>
                         <select name="target_academic_year_id" id="target_academic_year" class="form-control select2">
                             @foreach($academicYears as $ay)
                                 <option value="{{ $ay->id }}" {{ $loop->first ? 'selected' : '' }}>{{ $ay->academic_year }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="form-group mb-4">
-                        <label class="text-xs font-weight-bold text-muted">ROMBONGAN BELAJAR TUJUAN</label>
+                    <div class="form-group mb-3">
+                        <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Rombel Tujuan</label>
                         <select name="target_class_group_id" id="target_class" class="form-control select2">
                             <option value="">-- Pilih Rombel --</option>
                             @foreach($classGroups as $cg)
@@ -169,25 +165,29 @@
                             @endforeach
                         </select>
                     </div>
-                    <button type="button" onclick="submitPlacement()" class="btn btn-success btn-block shadow-lg font-weight-bold py-2 btn-premium">
-                        <i class="fas fa-check-double mr-2"></i> SIMPAN PENEMPATAN
+                    <button type="button" id="btnSubmit" onclick="submitPlacement()" class="btn btn-adm-primary btn-block btn-sm py-2">
+                        <i class="fas fa-check-double mr-1"></i> Simpan Penempatan
                     </button>
                 </form>
             </div>
         </div>
 
-        <!-- STEP 3: AUTO PLOTTING -->
-        <div class="card shadow-sm border-0 mb-4 premium-card border-left-primary-thick">
-            <div class="card-header bg-white py-3 border-bottom-0">
-                <h5 class="card-title font-weight-bold text-primary mb-0">
-                    <span class="step-badge bg-primary mr-2">3</span> Plotting Otomatis
-                </h5>
+        {{-- STEP 3: AUTO PLOTTING --}}
+        <div class="adm-panel">
+            <div class="adm-panel-header py-3">
+                <div class="d-flex align-items-center" style="gap: 0.65rem;">
+                    <span class="pl-step-badge gold">3</span>
+                    <div>
+                        <h5 class="adm-panel-title">Plotting Otomatis</h5>
+                        <p class="adm-panel-sub">Distribusi merata ke beberapa rombel sekaligus</p>
+                    </div>
+                </div>
             </div>
-            <div class="card-body pt-0">
+            <div class="adm-panel-body">
                 <form id="autoPlacementForm">
                     @csrf
                     <div class="form-group mb-3">
-                        <label class="text-xs font-weight-bold text-muted">TAHUN TUJUAN</label>
+                        <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Tahun Pelajaran Tujuan</label>
                         <select name="academic_year_id" id="auto_target_academic_year" class="form-control select2">
                             @foreach($academicYears as $ay)
                                 <option value="{{ $ay->id }}" {{ $loop->first ? 'selected' : '' }}>{{ $ay->academic_year }}</option>
@@ -195,7 +195,7 @@
                         </select>
                     </div>
                     <div class="form-group mb-3">
-                        <label class="text-xs font-weight-bold text-muted">MULTI ROMBEL TARGET</label>
+                        <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Multi Rombel Target</label>
                         <select name="class_group_ids[]" id="auto_target_classes" class="form-control select2" multiple data-placeholder="Pilih beberapa rombel...">
                             @foreach($classGroups as $cg)
                                 <option value="{{ $cg->id }}" data-year="{{ $cg->academic_year_id }}" data-level="{{ $cg->class_level }}">
@@ -204,55 +204,51 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="row mb-3">
-                        <div class="col-12">
-                            <label class="text-xs font-weight-bold text-muted">MAKS. SISWA / KELAS</label>
-                            <input type="number" name="max_capacity" class="form-control form-control-sm rounded-pill px-3" value="32" min="1">
-                        </div>
+                    <div class="form-group mb-3">
+                        <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Maks. Siswa / Kelas</label>
+                        <input type="number" name="max_capacity" class="form-control form-control-sm" style="border-radius: 10px;" value="32" min="1">
                     </div>
-                    <div class="custom-control custom-switch mb-4">
+                    <div class="custom-control custom-switch mb-3">
                         <input type="checkbox" class="custom-control-input" id="gender_balanced" name="gender_balanced" value="1" checked>
-                        <label class="custom-control-label text-xs text-muted" for="gender_balanced">Seimbangkan Laki-laki & Perempuan</label>
+                        <label class="custom-control-label text-muted" style="font-size: 0.82rem;" for="gender_balanced">
+                            Seimbangkan Laki-laki &amp; Perempuan
+                        </label>
                     </div>
-                    <button type="button" onclick="submitAutoPlacement()" class="btn btn-primary btn-block shadow-lg font-weight-bold py-2 btn-premium">
-                        <i class="fas fa-bolt mr-2"></i> JALANKAN PLOTTING
+                    <button type="button" id="btnAutoSubmit" onclick="submitAutoPlacement()" class="btn btn-adm-gold btn-block btn-sm py-2">
+                        <i class="fas fa-bolt mr-1"></i> Jalankan Plotting Otomatis
                     </button>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- MAIN DATA TABLE -->
-    <div class="col-xl-8 col-lg-7 animate__animated animate__fadeInRight">
-        <div class="card shadow-sm border-0 premium-card">
-            <div class="card-header bg-white py-4 border-bottom">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h4 class="mb-1 font-weight-bold text-dark" id="table_title">Daftar Siswa</h4>
-                        <p class="text-muted text-sm mb-0" id="table_subtitle">Memuat data...</p>
-                    </div>
-                    <div class="card-tools">
-                        <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-4 font-weight-bold border-2 shadow-xs" id="btnCheckAll">
-                            <i class="far fa-check-square mr-2"></i> PILIH SEMUA
-                        </button>
-                    </div>
+    {{-- MAIN DATA TABLE --}}
+    <div class="col-xl-8 col-lg-7">
+        <div class="adm-panel">
+            <div class="adm-panel-header">
+                <div>
+                    <h5 class="adm-panel-title" id="table_title">Daftar Siswa</h5>
+                    <p class="adm-panel-sub" id="table_subtitle">Memuat data siswa...</p>
+                </div>
+                <div class="d-flex align-items-center flex-wrap" style="gap: 0.5rem;">
+                    <span class="badge badge-soft-emerald d-none" id="selectedPlacementBadge">0 dipilih</span>
+                    <button type="button" class="btn btn-adm-outline btn-sm" id="btnCheckAll">
+                        <i class="far fa-check-square mr-1"></i> Pilih Halaman Ini
+                    </button>
                 </div>
             </div>
-            <div class="card-body p-0">
+            <div class="adm-panel-body">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="studentTable" style="width:100%">
-                        <thead class="bg-light-info text-uppercase">
+                    <table class="table table-modern mb-0" id="studentTable" style="width: 100%;">
+                        <thead>
                             <tr>
-                                <th width="50px" class="text-center py-3">
-                                    <div class="custom-control custom-checkbox">
-                                        <input type="checkbox" class="custom-control-input" id="checkAll">
-                                        <label class="custom-control-label" for="checkAll"></label>
-                                    </div>
+                                <th width="42" class="text-center">
+                                    <input type="checkbox" id="checkAll" aria-label="Pilih semua siswa di halaman ini">
                                 </th>
-                                <th width="120px">Identitas</th>
-                                <th>Informasi Siswa</th>
-                                <th width="150px">Tingkat & Riwayat</th>
-                                <th width="180px">Status Plotting</th>
+                                <th width="130">NIS / NISN</th>
+                                <th>Peserta Didik</th>
+                                <th width="145">Tingkat &amp; Riwayat</th>
+                                <th width="160">Status Plotting</th>
                             </tr>
                         </thead>
                     </table>
@@ -263,62 +259,25 @@
 </div>
 
 <style>
-    /* Premium Themes & Effects */
-    .bg-gradient-info { background: linear-gradient(135deg, #17a2b8 0%, #117a8b 100%) !important; }
-    .opacity-8 { opacity: 0.8; }
-    .opacity-2 { opacity: 0.2; }
-    .shadow-icon { filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2)); }
-    
-    /* Decorative Background Shapes */
-    .bg-circle-1, .bg-circle-2 {
-        position: absolute; background: rgba(255,255,255,0.1); border-radius: 50%; z-index: 0;
+    .pl-step-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        background: #0f172a;
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.82rem;
+        flex-shrink: 0;
     }
-    .bg-circle-1 { width: 300px; height: 300px; top: -100px; right: -50px; }
-    .bg-circle-2 { width: 150px; height: 150px; bottom: -50px; left: 10%; }
-
-    /* Card Styling */
-    .premium-card { border-radius: 15px; overflow: hidden; transition: all 0.3s ease; }
-    .premium-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important; }
-    .border-left-success-thick { border-left: 5px solid #28a745 !important; }
-    .border-left-primary-thick { border-left: 5px solid #007bff !important; }
-
-    /* Badge Styling */
-    .step-badge {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 28px; height: 28px; border-radius: 50%;
-        background: #17a2b8; color: #fff; font-size: 14px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    .pl-step-badge.emerald {
+        background: linear-gradient(135deg, var(--adm-primary), var(--adm-primary-dark));
     }
-    
-    /* Table Styling */
-    #studentTable { border-collapse: separate; border-spacing: 0 12px; padding: 0 15px; }
-    #studentTable tbody tr { 
-        background: #fff; 
-        box-shadow: 0 4px 6px rgba(0,0,0,0.02); 
-        transition: all 0.2s ease;
-        border-radius: 12px;
+    .pl-step-badge.gold {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
     }
-    #studentTable tbody tr:hover { 
-        background: #f8fbff; 
-        box-shadow: 0 6px 15px rgba(0,0,0,0.06); 
-        transform: scale(1.005);
-    }
-    #studentTable td { border: none; padding: 1.5rem 0.75rem; vertical-align: middle; }
-    #studentTable td:first-child { border-radius: 12px 0 0 12px; }
-    #studentTable td:last-child { border-radius: 0 12px 12px 0; }
-    .bg-light-info { background: #f0f7f9; color: #507b8f; font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; }
-
-    /* Soft UI Components */
-    .icon-shape { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; }
-    .bg-soft-warning { background: #fff8e1; }
-    .bg-soft-success { background: #e8f5e9; }
-    .bg-soft-primary { background: #e3f2fd; }
-    .btn-premium { border-radius: 10px; letter-spacing: 0.5px; transition: all 0.3s ease; }
-    .btn-premium:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
-    
-    .shadow-xs { box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-    .badge-soft-success { background-color: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
-    .badge-soft-danger { background-color: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
 </style>
 @endsection
 
@@ -326,16 +285,43 @@
 @include('includes.select2')
 
 @push('scripts')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
 <script>
     let table;
     const allTargetOptions = $('#target_class').html();
     const allAutoOptions = $('#auto_target_classes').html();
 
+    function updateSelectedPlacementBadge() {
+        const count = $('.student-checkbox:checked').length;
+        const $badge = $('#selectedPlacementBadge');
+        if (count > 0) {
+            $badge.text(count + ' dipilih').removeClass('d-none');
+        } else {
+            $badge.addClass('d-none');
+        }
+    }
+
     $(function() {
         table = $('#studentTable').DataTable({
-            processing: true, serverSide: true, autoWidth: false, paging: false, info: true,
-            language: { searchPlaceholder: "Cari nama siswa...", search: "" },
+            processing: true,
+            serverSide: true,
+            deferRender: true,
+            searchDelay: 450,
+            autoWidth: false,
+            paging: true,
+            pageLength: 25,
+            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+            order: [[2, 'asc']],
+            language: {
+                search: '',
+                searchPlaceholder: 'Cari nama, NIS, atau NISN...',
+                lengthMenu: 'Tampilkan _MENU_ siswa',
+                info: 'Menampilkan _START_–_END_ dari _TOTAL_ siswa',
+                infoEmpty: 'Tidak ada data siswa',
+                infoFiltered: '(difilter dari _MAX_ total)',
+                zeroRecords: 'Tidak ada siswa yang sesuai filter',
+                processing: '<span class="text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Memuat data...</span>',
+                paginate: { previous: '&laquo;', next: '&raquo;' }
+            },
             ajax: {
                 url: '{{ route("student-placements.data") }}',
                 data: function(d) {
@@ -345,46 +331,67 @@
                 }
             },
             columns: [
-                { data: 'checkbox', searchable: false, sortable: false, className: 'text-center' },
-                { data: 'nis' },
-                { data: 'nama_lengkap' },
-                { data: 'kelas_info', searchable: false },
-                { data: 'placement_status', searchable: false },
+                { data: 'checkbox', name: 'id', searchable: false, orderable: false, className: 'text-center' },
+                { data: 'nis_display', name: 'nis', orderable: true, searchable: false },
+                { data: 'student_display', name: 'nama_lengkap' },
+                { data: 'kelas_info', name: 'current_class_level', searchable: false },
+                { data: 'placement_status', name: 'student_class_group_id', searchable: false }
             ],
-            drawCallback: function(settings) {
-                let json = settings.json;
-                if (json) {
-                    $('#stat_total').text(json.recordsDisplay || 0);
-                    let assigned = json.data.filter(i => i.placement_status.includes('check')).length;
-                    let unassigned = json.data.length - assigned;
-                    $('#stat_assigned').text(assigned);
-                    $('#stat_unassigned').text(unassigned);
-                }
+            drawCallback: function() {
+                $('#checkAll').prop('checked', false);
+                updateSelectedPlacementBadge();
 
-                let yearText = $('#filter_academic_year option:selected').data('text') || 'Semua Tahun';
-                let levelText = $('#filter_class_level option:selected').val() ? ' - ' + $('#filter_class_level option:selected').data('text') : '';
-                let statusText = $('#filter_placement option:selected').text();
-                
-                $('#table_title').text('Data Siswa ' + yearText + levelText);
-                $('#table_subtitle').text('Filter: ' + statusText);
+                const yearText = $('#filter_academic_year option:selected').data('text') || 'Semua Tahun';
+                const levelText = $('#filter_class_level option:selected').val() ? ' — ' + $('#filter_class_level option:selected').data('text') : '';
+                const statusText = $('#filter_placement option:selected').text();
+
+                $('#table_title').text('Data Siswa TA ' + yearText + levelText);
+                $('#table_subtitle').text('Status Filter: ' + statusText);
             }
         });
 
-        table.on('draw', function() { $('#checkAll').prop('checked', false); });
-        $('#checkAll').on('click', function() { $('.student-checkbox').prop('checked', this.checked); });
+        table.on('xhr.dt', function(e, settings, json) {
+            if (json && json.stats) {
+                const total = Number(json.stats.total || 0);
+                const assigned = Number(json.stats.assigned || 0);
+                const unassigned = Number(json.stats.unassigned || 0);
+
+                $('#stat_total').text(total.toLocaleString('id-ID'));
+                $('#stat_assigned').text(assigned.toLocaleString('id-ID'));
+                $('#stat_unassigned').text(unassigned.toLocaleString('id-ID'));
+
+                const assignedPct = total > 0 ? Math.round((assigned / total) * 100) : 0;
+                const unassignedPct = total > 0 ? Math.round((unassigned / total) * 100) : 0;
+                $('#bar_assigned').css('width', assignedPct + '%');
+                $('#bar_unassigned').css('width', unassignedPct + '%');
+            }
+        });
+
+        $('#checkAll').on('change', function() {
+            $('.student-checkbox').prop('checked', this.checked);
+            updateSelectedPlacementBadge();
+        });
+
+        $(document).on('change', '.student-checkbox', function() {
+            const totalVisible = $('.student-checkbox').length;
+            const totalChecked = $('.student-checkbox:checked').length;
+            $('#checkAll').prop('checked', totalVisible > 0 && totalChecked === totalVisible);
+            updateSelectedPlacementBadge();
+        });
+
         $('#btnCheckAll').on('click', function() {
-            let target = !$('#checkAll').prop('checked');
-            $('#checkAll').prop('checked', target).trigger('click');
+            const nextState = !$('#checkAll').prop('checked');
+            $('#checkAll').prop('checked', nextState).trigger('change');
         });
 
         // PROMOTION LOGIC FILTERS
         function updateTargetClasses() {
-            let targetYearId = $('#target_academic_year').val();
-            let filterLevel = $('#filter_class_level').val();
-            let $targetSelect = $('#target_class');
-            let currentVal = $targetSelect.val();
-            let targetLevel = filterLevel ? parseInt(filterLevel) + 1 : null;
-            
+            const targetYearId = $('#target_academic_year').val();
+            const filterLevel = $('#filter_class_level').val();
+            const $targetSelect = $('#target_class');
+            const currentVal = $targetSelect.val();
+            const targetLevel = filterLevel ? parseInt(filterLevel, 10) + 1 : null;
+
             $targetSelect.html(allTargetOptions);
             let count = 0;
             $targetSelect.find('option').each(function() {
@@ -395,18 +402,22 @@
                 if (!isVisible && $(this).val()) $(this).remove();
                 else if ($(this).val()) count++;
             });
-            
-            if (currentVal && !$targetSelect.find('option[value="' + currentVal + '"]').length) $targetSelect.val('').trigger('change.select2');
-            if (count === 0 && targetLevel) $targetSelect.append('<option value="" disabled>-- Tidak ada kelas Tingkat ' + targetLevel + ' --</option>');
+
+            if (currentVal && !$targetSelect.find('option[value="' + currentVal + '"]').length) {
+                $targetSelect.val('').trigger('change.select2');
+            }
+            if (count === 0 && targetLevel) {
+                $targetSelect.append('<option value="" disabled>-- Tidak ada kelas Tingkat ' + targetLevel + ' --</option>');
+            }
             $targetSelect.trigger('change.select2');
         }
 
         function updateAutoTargetClasses() {
-            let targetYearId = $('#auto_target_academic_year').val();
-            let filterLevel = $('#filter_class_level').val();
-            let $targetSelect = $('#auto_target_classes');
-            let targetLevel = filterLevel ? parseInt(filterLevel) + 1 : null;
-            
+            const targetYearId = $('#auto_target_academic_year').val();
+            const filterLevel = $('#filter_class_level').val();
+            const $targetSelect = $('#auto_target_classes');
+            const targetLevel = filterLevel ? parseInt(filterLevel, 10) + 1 : null;
+
             $targetSelect.html(allAutoOptions);
             $targetSelect.find('option').each(function() {
                 let isVisible = true;
@@ -422,27 +433,29 @@
         $('#filter_placement').on('change', refreshTable);
 
         $('#filter_academic_year').on('change', function() {
-            let val = $(this).val();
+            const val = $(this).val();
             if (val) {
                 $('#target_academic_year, #auto_target_academic_year').val(val).trigger('change.select2');
-                updateTargetClasses(); updateAutoTargetClasses();
+                updateTargetClasses();
+                updateAutoTargetClasses();
                 refreshTable();
             }
         });
 
-        // Initialize filters
         updateTargetClasses();
         updateAutoTargetClasses();
     });
 
-    function refreshTable() { table.ajax.reload(); }
+    function refreshTable() {
+        table.ajax.reload();
+    }
 
     function submitPlacement() {
-        let studentIds = [];
+        const studentIds = [];
         $('.student-checkbox:checked').each(function() { studentIds.push($(this).val()); });
 
         if (studentIds.length === 0) {
-            Swal.fire({ icon: 'warning', title: 'Pilih Siswa', text: 'Silakan pilih minimal satu siswa dari tabel.' });
+            Swal.fire({ icon: 'warning', title: 'Pilih Siswa', text: 'Silakan centang minimal satu siswa dari tabel.' });
             return;
         }
 
@@ -453,48 +466,67 @@
 
         Swal.fire({
             title: 'Konfirmasi Penempatan',
-            text: 'Anda akan menempatkan ' + studentIds.length + ' siswa ke kelas terpilih.',
-            icon: 'question', showCancelButton: true, confirmButtonColor: '#28a745', confirmButtonText: 'Ya, Proses!'
+            text: 'Anda akan menempatkan ' + studentIds.length + ' siswa ke rombel terpilih.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#0b6e5e',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Proses!',
+            cancelButtonText: 'Batal'
         }).then((result) => {
-            if (result.isConfirmed) {
-                $('#btnSubmit').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
-                $.post('{{ route("student-placements.store") }}', $('#placementForm').serialize() + '&' + $.param({student_ids: studentIds}))
-                    .done(res => {
-                        Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message, timer: 1500, showConfirmButton: false });
-                        table.ajax.reload();
-                    })
-                    .fail(err => { Swal.fire({ icon: 'error', title: 'Gagal', text: err.responseJSON?.message || 'Error' }); })
-                    .always(() => { $('#btnSubmit').prop('disabled', false).html('<i class="fas fa-check-double mr-2"></i> SIMPAN PENEMPATAN'); });
-            }
+            if (!result.isConfirmed) return;
+
+            $('#btnSubmit').prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Memproses...');
+            $.post('{{ route("student-placements.store") }}', $('#placementForm').serialize() + '&' + $.param({ student_ids: studentIds }))
+                .done(res => {
+                    Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message, timer: 1800, showConfirmButton: false });
+                    table.ajax.reload(null, false);
+                })
+                .fail(err => {
+                    Swal.fire({ icon: 'error', title: 'Gagal', text: err.responseJSON?.message || 'Terjadi kesalahan.' });
+                })
+                .always(() => {
+                    $('#btnSubmit').prop('disabled', false).html('<i class="fas fa-check-double mr-1"></i> Simpan Penempatan');
+                });
         });
     }
 
     function submitAutoPlacement() {
-        if (!$('#auto_target_classes').val() || $('#auto_target_classes').val().length === 0) {
+        const selectedClasses = $('#auto_target_classes').val();
+        if (!selectedClasses || selectedClasses.length === 0) {
             Swal.fire({ icon: 'warning', title: 'Pilih Rombel', text: 'Pilih minimal satu rombel tujuan untuk plotting otomatis.' });
             return;
         }
 
         Swal.fire({
-            title: 'Plotting Otomatis',
-            text: 'Sistem akan membagi siswa yang terfilter secara merata. Lanjutkan?',
-            icon: 'info', showCancelButton: true, confirmButtonColor: '#007bff', confirmButtonText: 'Ya, Jalankan!'
+            title: 'Jalankan Plotting Otomatis?',
+            text: 'Sistem akan mendistribusikan siswa tanpa rombel secara merata ke ' + selectedClasses.length + ' rombel terpilih.',
+            icon: 'info',
+            showCancelButton: true,
+            confirmButtonColor: '#d97706',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Jalankan!',
+            cancelButtonText: 'Batal'
         }).then((result) => {
-            if (result.isConfirmed) {
-                $('#btnAutoSubmit').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
-                let fullData = $('#autoPlacementForm').serialize() + '&' + $.param({
-                    filter_academic_year_id: $('#filter_academic_year').val(),
-                    filter_class_level: $('#filter_class_level').val()
-                });
+            if (!result.isConfirmed) return;
 
-                $.post('{{ route("student-placements.auto") }}', fullData)
-                    .done(res => {
-                        Swal.fire({ icon: 'success', title: 'Plotting Berhasil', text: res.message });
-                        table.ajax.reload();
-                    })
-                    .fail(err => { Swal.fire({ icon: 'error', title: 'Gagal', text: err.responseJSON?.message || 'Error' }); })
-                    .always(() => { $('#btnAutoSubmit').prop('disabled', false).html('<i class="fas fa-bolt mr-2"></i> JALANKAN PLOTTING'); });
-            }
+            $('#btnAutoSubmit').prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Memproses...');
+            const fullData = $('#autoPlacementForm').serialize() + '&' + $.param({
+                filter_academic_year_id: $('#filter_academic_year').val(),
+                filter_class_level: $('#filter_class_level').val()
+            });
+
+            $.post('{{ route("student-placements.auto") }}', fullData)
+                .done(res => {
+                    Swal.fire({ icon: 'success', title: 'Plotting Berhasil', text: res.message });
+                    table.ajax.reload(null, false);
+                })
+                .fail(err => {
+                    Swal.fire({ icon: 'error', title: 'Gagal', text: err.responseJSON?.message || 'Terjadi kesalahan.' });
+                })
+                .always(() => {
+                    $('#btnAutoSubmit').prop('disabled', false).html('<i class="fas fa-bolt mr-1"></i> Jalankan Plotting Otomatis');
+                });
         });
     }
 </script>

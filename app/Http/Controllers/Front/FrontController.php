@@ -47,25 +47,43 @@ class FrontController extends Controller
         $academicYear = AcademicYear::where('admission_semester', 1)->first();
         $ppdbOpen = false;
         $ppdbRegistrants = collect();
+        $activePhase = null;
+        $totalQuota = 0;
         
         if ($academicYear) {
             $admission = StudentAdmission::where('academic_year_id', $academicYear->id)->first();
             if ($admission && $admission->admission_status === 'open') {
                 $ppdbOpen = true;
             }
+
+            $activePhase = AdmissionPhase::where('academic_year_id', $academicYear->id)
+                ->where('phase_start_date', '<=', now())
+                ->where('phase_end_date', '>=', now())
+                ->first();
+
+            if (!$activePhase) {
+                $activePhase = AdmissionPhase::where('academic_year_id', $academicYear->id)
+                    ->orderBy('phase_end_date', 'desc')
+                    ->first();
+            }
+
+            if ($activePhase) {
+                $totalQuota = (int) AdmissionQuotas::where('admission_phase_id', $activePhase->id)->sum('quota');
+            }
             
             // Ambil data pendaftar terbaru untuk ditampilkan dengan nama disamarkan
             if ($admission) {
                 $ppdbRegistrants = PpdbRegistrant::where('student_admission_id', $admission->id)
                     ->latest()
-                    ->take(10)
+                    ->take(6)
                     ->get()
                     ->map(function ($registrant) {
-                        $nameParts = explode(' ', $registrant->nama_lengkap);
+                        $nameParts = explode(' ', trim($registrant->nama_lengkap));
                         $maskedName = '';
                         foreach ($nameParts as $index => $part) {
+                            if ($part === '') continue;
                             if ($index == 0) {
-                                $maskedName .= $part . ' '; // Nama depan utuh
+                                $maskedName .= $part . ' ';
                             } else {
                                 $maskedName .= substr($part, 0, 1) . str_repeat('*', max(1, mb_strlen($part) - 1)) . ' ';
                             }
@@ -95,7 +113,7 @@ class FrontController extends Controller
         // 👉 Ambil Sambutan Kepala Madrasah
         $welcomeMessage = WelcomeMessage::first();
 
-        return view('welcome', compact('posts', 'quetes', 'breakingNews', 'sliders', 'agendas', 'ppdbOpen', 'academicYear', 'albums', 'site_setting', 'extracurriculars', 'achievements', 'stats', 'ppdbRegistrants', 'faqs', 'welcomeMessage'));
+        return view('welcome', compact('posts', 'quetes', 'breakingNews', 'sliders', 'agendas', 'ppdbOpen', 'academicYear', 'activePhase', 'totalQuota', 'albums', 'site_setting', 'extracurriculars', 'achievements', 'stats', 'ppdbRegistrants', 'faqs', 'welcomeMessage'));
     }
 
     public function ppdbMonitoring()
@@ -161,10 +179,114 @@ class FrontController extends Controller
         ]);
     }
 
-    public function berita()
+    public function berita(Request $request)
     {
-        $posts = Post::latest()->paginate(12); // Tampilkan 12 berita per halaman
-        return view('front.berita.index', compact('posts'));
+        $query = Post::with(['categories', 'user'])->latest();
+
+        $search = trim((string) $request->input('q', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('post_title', 'LIKE', '%' . $search . '%')
+                  ->orWhere('post_content', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        $category = null;
+        if ($request->filled('category')) {
+            $catParam = $request->input('category');
+            $category = Category::where('category_slug', $catParam)
+                ->orWhere('id', $catParam)
+                ->first();
+
+            if ($category) {
+                $query->whereHas('categories', function ($q) use ($category) {
+                    $q->where('categories.id', $category->id);
+                });
+            }
+        }
+
+        $posts = $query->paginate(9)->withQueryString();
+        $categories = Category::withCount('posts')->orderBy('category_name')->get();
+
+        return view('front.berita.index', compact('posts', 'categories', 'category', 'search'));
+    }
+
+    public function teachers(Request $request)
+    {
+        $search = trim((string) $request->input('q', ''));
+        $group = $request->input('group', 'all');
+
+        $query = \App\Models\Teacher::with('user');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', '%' . $search . '%')
+                  ->orWhere('position', 'LIKE', '%' . $search . '%')
+                  ->orWhere('additional_duty', 'LIKE', '%' . $search . '%')
+                  ->orWhere('major', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        if ($group === 'struktural') {
+            $query->whereNotNull('additional_duty')->where('additional_duty', '!=', '');
+        } elseif ($group === 'tendik') {
+            $query->where(function ($q) {
+                $q->where('position', 'LIKE', '%TU%')
+                  ->orWhere('position', 'LIKE', '%Tata Usaha%')
+                  ->orWhere('position', 'LIKE', '%Staf%')
+                  ->orWhere('position', 'LIKE', '%Operator%')
+                  ->orWhere('position', 'LIKE', '%Bendahara%')
+                  ->orWhere('position', 'LIKE', '%Perpustakaan%');
+            });
+        } elseif ($group === 'pendidik') {
+            $query->where(function ($q) {
+                $q->whereNull('position')
+                  ->orWhere(function ($sub) {
+                      $sub->where('position', 'NOT LIKE', '%TU%')
+                          ->where('position', 'NOT LIKE', '%Tata Usaha%')
+                          ->where('position', 'NOT LIKE', '%Staf%')
+                          ->where('position', 'NOT LIKE', '%Operator%');
+                  });
+            });
+        }
+
+        $teachers = $query
+            ->orderByRaw("CASE
+                WHEN additional_duty LIKE '%Kepala Madrasah%' THEN 1
+                WHEN additional_duty LIKE '%Waka%' THEN 2
+                WHEN additional_duty IS NOT NULL AND additional_duty != '' THEN 3
+                ELSE 4
+            END")
+            ->orderBy('name', 'asc')
+            ->paginate(12)
+            ->withQueryString();
+
+        $summary = [
+            'total' => \App\Models\Teacher::count(),
+            'certified' => \App\Models\Teacher::where('certification_status', true)->count(),
+            'structural' => \App\Models\Teacher::whereNotNull('additional_duty')->where('additional_duty', '!=', '')->count(),
+        ];
+
+        return view('front.teachers', compact('teachers', 'summary', 'search', 'group'));
+    }
+
+    public function gallery(Request $request)
+    {
+        $search = trim((string) $request->input('q', ''));
+        $query = Album::latest();
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('album_title', 'LIKE', '%' . $search . '%')
+                  ->orWhere('album_description', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        $albums = $query->paginate(12)->withQueryString();
+        $totalAlbums = Album::count();
+        $site_setting = Setting::first();
+
+        return view('front.gallery', compact('albums', 'totalAlbums', 'site_setting', 'search'));
     }
 
     // Method untuk detail berita
@@ -242,7 +364,7 @@ class FrontController extends Controller
     public function handle($slug)
     {
         if ($slug === 'galeri' || $slug === 'albums') {
-            return redirect('/#galeri');
+            return redirect()->route('front.gallery');
         }
 
         if ($slug === 'monitoring-ppdb') {
@@ -286,10 +408,11 @@ class FrontController extends Controller
 
                 // Sidebar
                 $recentPosts = Post::latest()->take(5)->get();
-                $categories = Category::withCount('posts')->get();
+                $categories = Category::withCount('posts')->orderBy('category_name')->get();
                 $tags = Tag::withCount('posts')->get();
+                $search = '';
 
-                return view('front.berita.index', compact('category', 'posts', 'recentPosts',));
+                return view('front.berita.index', compact('category', 'posts', 'recentPosts', 'categories', 'search'));
 
                 // =====================
                 // MODULE / SYSTEM

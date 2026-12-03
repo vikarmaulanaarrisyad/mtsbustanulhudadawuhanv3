@@ -1,60 +1,251 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\PerformanceRankingExport;
 use App\Http\Controllers\Controller;
+use App\Imports\PerformanceIndicatorImport;
 use App\Models\AcademicYear;
 use App\Models\PerformanceAssessment;
 use App\Models\PerformanceAssessmentDetail;
 use App\Models\PerformanceIndicator;
-use App\Models\Teacher;
 use App\Models\Setting;
-use App\Imports\PerformanceIndicatorImport;
+use App\Models\Teacher;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
-use Barryvdh\DomPDF\Facade\Pdf;
-use App\Exports\PerformanceRankingExport;
+use Yajra\DataTables\Facades\DataTables;
 
 class PerformanceController extends Controller
 {
     public function index()
     {
-        $academicYears = AcademicYear::orderBy('academic_year', 'desc')->get();
-        $currentAY = AcademicYear::where('current_semester', 1)->first();
-        
-        $teachers = Teacher::all();
-        
-        // Summarize performance by teacher for the current year
-        $rankings = PerformanceAssessment::with('teacher')
-            ->where('academic_year_id', $currentAY->id ?? 0)
-            ->where('status', 'submitted')
-            ->select('teacher_id', DB::raw('AVG(total_score) as final_score'))
-            ->groupBy('teacher_id')
-            ->orderByDesc('final_score')
+        $academicYears = AcademicYear::with('semester')->orderBy('academic_year', 'desc')->get();
+        $currentAY = AcademicYear::with('semester')->where('current_semester', 1)->first() ?? $academicYears->first();
+
+        // Selective minimal columns for dropdown & quick list
+        $teachers = Teacher::select('id', 'name', 'nip', 'position')
+            ->orderBy('name', 'asc')
             ->get();
 
-        // Stats for glassmorphism widgets
-        $totalTeachers = $teachers->count();
-        $assessedCount = $rankings->count();
-        $avgScore = $rankings->count() > 0 ? round($rankings->avg('final_score'), 1) : 0;
-
-        // Indicators for management
-        $indicators = PerformanceIndicator::all();
-        $indicatorsByCategory = $indicators->groupBy('category');
+        $ayId = $currentAY->id ?? 0;
+        $stats = $this->getPerformanceStats($ayId);
 
         return view('admin.performance.index', compact(
-            'academicYears', 'currentAY', 'teachers', 'rankings',
-            'totalTeachers', 'assessedCount', 'avgScore',
-            'indicators', 'indicatorsByCategory'
+            'academicYears',
+            'currentAY',
+            'teachers',
+            'stats'
         ));
+    }
+
+    /**
+     * Server-Side DataTables for Teacher Performance Rankings (scalable to thousands of records).
+     */
+    public function rankingsData(Request $request)
+    {
+        $currentAY = AcademicYear::where('current_semester', 1)->first();
+        $ayId = (int) ($request->input('academic_year_id') ?: ($currentAY->id ?? 0));
+
+        // Aggregated subquery per teacher so SQL COUNT/WHERE/ORDER/LIMIT work cleanly server-side
+        $subQuery = DB::table('performance_assessments as pa')
+            ->join('teachers as t', 'pa.teacher_id', '=', 't.id')
+            ->where('pa.academic_year_id', $ayId)
+            ->where('pa.status', 'submitted')
+            ->select([
+                'pa.teacher_id',
+                't.name as teacher_name',
+                't.nip as teacher_nip',
+                't.position as teacher_position',
+                DB::raw('ROUND(AVG(pa.total_score), 1) as final_score'),
+                DB::raw('COUNT(pa.id) as assessment_count'),
+            ])
+            ->groupBy('pa.teacher_id', 't.name', 't.nip', 't.position');
+
+        $query = DB::query()->fromSub($subQuery, 'rankings');
+
+        if ($request->filled('predikat')) {
+            $p = $request->input('predikat');
+            if ($p === 'amat_baik') {
+                $query->where('final_score', '>=', 90);
+            } elseif ($p === 'baik') {
+                $query->where('final_score', '>=', 75)->where('final_score', '<', 90);
+            } elseif ($p === 'cukup') {
+                $query->where('final_score', '>=', 60)->where('final_score', '<', 75);
+            } elseif ($p === 'kurang') {
+                $query->where('final_score', '<', 60);
+            }
+        }
+
+        $stats = $this->getPerformanceStats($ayId);
+        $ayRecord = AcademicYear::find($ayId);
+        $stats['academic_year_label'] = $ayRecord ? $ayRecord->academic_year : '-';
+
+        return DataTables::query($query)
+            ->addIndexColumn()
+            ->filterColumn('teacher_name', function ($q, $keyword) {
+                $q->where(function ($sub) use ($keyword) {
+                    $sub->where('teacher_name', 'LIKE', "%{$keyword}%")
+                        ->orWhere('teacher_nip', 'LIKE', "%{$keyword}%")
+                        ->orWhere('teacher_position', 'LIKE', "%{$keyword}%");
+                });
+            })
+            ->editColumn('DT_RowIndex', function ($row) {
+                static $counter = null;
+                if ($counter === null) {
+                    $counter = (int) request()->input('start', 0);
+                }
+                $counter++;
+                if ($counter === 1) {
+                    return '<span class="pkg-rank-badge is-gold" title="Peringkat 1"><i class="fas fa-crown"></i></span>';
+                }
+                if ($counter === 2) {
+                    return '<span class="pkg-rank-badge is-silver">2</span>';
+                }
+                if ($counter === 3) {
+                    return '<span class="pkg-rank-badge is-bronze">3</span>';
+                }
+                return '<span class="pkg-rank-badge is-default">' . $counter . '</span>';
+            })
+            ->editColumn('teacher_name', function ($row) {
+                $initial = strtoupper(substr(trim($row->teacher_name ?? 'G'), 0, 1));
+                $nip = $row->teacher_nip ?: '-';
+                $pos = $row->teacher_position ?: 'Pendidik';
+                return '<div class="d-flex align-items-center" style="gap: 10px;">'
+                    . '<span class="adm-avatar-chip" style="width:36px;height:36px;border-radius:10px;">' . e($initial) . '</span>'
+                    . '<div>'
+                    . '<div class="font-weight-bold text-dark">' . e($row->teacher_name) . '</div>'
+                    . '<small class="text-muted">NIP: ' . e($nip) . ' &bull; ' . e($pos) . '</small>'
+                    . '</div></div>';
+            })
+            ->editColumn('final_score', function ($row) {
+                $score = (float) $row->final_score;
+                $color = $score >= 80 ? '#0b6e5e' : ($score >= 60 ? '#d97706' : '#dc2626');
+                return '<div class="font-weight-bold" style="font-size: 1rem; color: ' . $color . ';">' . number_format($score, 1) . '%</div>'
+                    . '<small class="text-muted">' . (int) $row->assessment_count . ' penilaian</small>';
+            })
+            ->addColumn('predikat', function ($row) {
+                $score = (float) $row->final_score;
+                if ($score >= 90) {
+                    $label = 'Amat Baik';
+                    $style = 'background:#dcfce7;color:#166534;';
+                } elseif ($score >= 75) {
+                    $label = 'Baik';
+                    $style = 'background:#e6f4f1;color:#0b6e5e;';
+                } elseif ($score >= 60) {
+                    $label = 'Cukup';
+                    $style = 'background:#fef3c7;color:#92400e;';
+                } else {
+                    $label = 'Kurang';
+                    $style = 'background:#fee2e2;color:#991b1b;';
+                }
+                return '<span class="badge badge-pill px-3 py-1 font-weight-bold" style="' . $style . ' font-size:0.74rem;">' . $label . '</span>';
+            })
+            ->addColumn('action', function ($row) use ($ayId) {
+                $pdfUrl = route('performance.export-teacher-pdf', $row->teacher_id);
+                return '<div class="d-inline-flex align-items-center" style="gap: 5px;">'
+                    . '<button type="button" class="btn btn-xs btn-light border rounded-lg px-2 py-1 text-secondary btn-view-detail" data-id="' . $row->teacher_id . '" data-ay="' . $ayId . '" title="Detail & Radar Kompetensi"><i class="fas fa-chart-pie"></i></button>'
+                    . '<a href="' . $pdfUrl . '" class="btn btn-xs btn-outline-danger rounded-lg px-2 py-1" title="Unduh Laporan PDF PKG"><i class="fas fa-file-pdf"></i></a>'
+                    . '</div>';
+            })
+            ->rawColumns(['DT_RowIndex', 'teacher_name', 'final_score', 'predikat', 'action'])
+            ->with('stats', $stats)
+            ->make(true);
     }
 
     public function manageIndicators()
     {
-        $indicators = PerformanceIndicator::all();
-        $indicatorsByCategory = $indicators->groupBy('category');
+        $stats = $this->getIndicatorStats();
+        $categories = PerformanceIndicator::select('category')
+            ->distinct()
+            ->whereNotNull('category')
+            ->orderBy('category')
+            ->pluck('category');
 
-        return view('admin.performance.indicators', compact('indicators', 'indicatorsByCategory'));
+        return view('admin.performance.indicators', compact('stats', 'categories'));
+    }
+
+    /**
+     * Server-Side DataTables for Performance Indicators (scales cleanly to thousands of indicators).
+     */
+    public function indicatorsData(Request $request)
+    {
+        $query = PerformanceIndicator::query()
+            ->select([
+                'id',
+                'category',
+                'indicator_text',
+                'weight',
+                'target_role',
+                'created_at',
+            ]);
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->input('category'));
+        }
+
+        if ($request->filled('target_role')) {
+            $query->where('target_role', $request->input('target_role'));
+        }
+
+        if ($request->filled('weight')) {
+            $query->where('weight', (int) $request->input('weight'));
+        }
+
+        $query->orderBy('category', 'asc')->orderByDesc('id');
+
+        $categories = PerformanceIndicator::select('category')
+            ->distinct()
+            ->whereNotNull('category')
+            ->orderBy('category')
+            ->pluck('category');
+
+        return DataTables::eloquent($query)
+            ->addIndexColumn()
+            ->filterColumn('indicator_text', function ($q, $keyword) {
+                $q->where(function ($sub) use ($keyword) {
+                    $sub->where('indicator_text', 'LIKE', "%{$keyword}%")
+                        ->orWhere('category', 'LIKE', "%{$keyword}%")
+                        ->orWhere('target_role', 'LIKE', "%{$keyword}%");
+                });
+            })
+            ->editColumn('category', function ($item) {
+                return '<span class="badge badge-pill px-3 py-1 font-weight-bold" style="background:var(--adm-soft);color:var(--adm-primary);font-size:0.75rem;">'
+                    . '<i class="fas fa-tag mr-1"></i> ' . e($item->category) . '</span>';
+            })
+            ->editColumn('indicator_text', function ($item) {
+                return '<div class="font-weight-semibold text-dark" style="line-height: 1.5;">' . e($item->indicator_text) . '</div>';
+            })
+            ->editColumn('weight', function ($item) {
+                return '<span class="badge badge-light border px-3 py-1 font-weight-bold text-dark">' . (int) $item->weight . '</span>';
+            })
+            ->editColumn('target_role', function ($item) {
+                $role = strtolower((string) ($item->target_role ?? 'guru'));
+                $style = 'background:#e0f2fe;color:#0369a1;';
+                $label = ucfirst($role);
+                if ($role === 'guru') {
+                    $style = 'background:#dcfce7;color:#166534;';
+                    $label = 'Guru';
+                } elseif ($role === 'tendik') {
+                    $style = 'background:#fef3c7;color:#92400e;';
+                    $label = 'Tendik';
+                } elseif ($role === 'all') {
+                    $style = 'background:#ede9fe;color:#6d28d9;';
+                    $label = 'Semua';
+                }
+                return '<span class="badge badge-pill px-3 py-1 font-weight-bold" style="' . $style . ' font-size:0.74rem;">' . e($label) . '</span>';
+            })
+            ->addColumn('action', function ($item) {
+                return '<button type="button" class="btn btn-xs btn-outline-danger rounded-lg px-2 py-1 btn-delete-indicator" data-id="' . $item->id . '" title="Hapus Indikator">'
+                    . '<i class="fas fa-trash-alt"></i></button>';
+            })
+            ->rawColumns(['category', 'indicator_text', 'weight', 'target_role', 'action'])
+            ->with([
+                'stats' => $this->getIndicatorStats(),
+                'categories' => $categories,
+            ])
+            ->make(true);
     }
 
     public function create(Request $request)
@@ -63,7 +254,7 @@ class PerformanceController extends Controller
         $teacher = Teacher::findOrFail($teacherId);
         $indicators = PerformanceIndicator::all()->groupBy('category');
         $currentAY = AcademicYear::where('current_semester', 1)->first();
-        
+
         return view('admin.performance.form', compact('teacher', 'indicators', 'currentAY'));
     }
 
@@ -86,7 +277,7 @@ class PerformanceController extends Controller
 
             $assessment = PerformanceAssessment::create([
                 'teacher_id' => $request->teacher_id,
-                'assessor_id' => auth()->id(), // Assuming the assessor is the logged-in user
+                'assessor_id' => auth()->id(),
                 'assessor_type' => $request->assessor_type,
                 'academic_year_id' => $request->academic_year_id,
                 'total_score' => $percentage,
@@ -124,7 +315,8 @@ class PerformanceController extends Controller
             Excel::import($import, $request->file('file'));
 
             return response()->json([
-                'message' => "Berhasil import {$import->getImported()} indikator. {$import->getSkipped()} data dilewati (duplikat/kosong)."
+                'message' => "Berhasil import {$import->getImported()} indikator. {$import->getSkipped()} data dilewati (duplikat/kosong).",
+                'stats' => $this->getIndicatorStats(),
             ]);
         } catch (\Exception $e) {
             return response()->json(['message' => 'Gagal import: ' . $e->getMessage()], 500);
@@ -153,13 +345,16 @@ class PerformanceController extends Controller
             }
 
             PerformanceIndicator::create([
-                'category'       => $request->category,
-                'indicator_text' => $request->indicator_text,
+                'category'       => trim($request->category),
+                'indicator_text' => trim($request->indicator_text),
                 'weight'         => $request->weight ?? 1,
                 'target_role'    => $request->target_role ?? 'guru',
             ]);
 
-            return response()->json(['message' => 'Indikator berhasil ditambahkan.']);
+            return response()->json([
+                'message' => 'Indikator berhasil ditambahkan.',
+                'stats' => $this->getIndicatorStats(),
+            ]);
         } catch (\Exception $e) {
             return response()->json(['message' => 'Gagal: ' . $e->getMessage()], 500);
         }
@@ -174,10 +369,9 @@ class PerformanceController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Template Indikator PKG');
 
-        // Header
         $headers = ['kategori', 'indikator', 'bobot', 'target_role'];
         foreach ($headers as $i => $h) {
-            $col = chr(65 + $i); // A, B, C, D
+            $col = chr(65 + $i);
             $sheet->setCellValue($col . '1', $h);
             $sheet->getStyle($col . '1')->getFont()->setBold(true);
             $sheet->getStyle($col . '1')->getFill()
@@ -186,7 +380,6 @@ class PerformanceController extends Controller
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
-        // Sample data
         $samples = [
             ['Pedagogik', 'Menguasai karakteristik peserta didik', 1, 'guru'],
             ['Pedagogik', 'Menguasai teori belajar dan prinsip pembelajaran', 1, 'guru'],
@@ -219,7 +412,10 @@ class PerformanceController extends Controller
         try {
             $indicator = PerformanceIndicator::findOrFail($id);
             $indicator->delete();
-            return response()->json(['message' => 'Indikator berhasil dihapus.']);
+            return response()->json([
+                'message' => 'Indikator berhasil dihapus.',
+                'stats' => $this->getIndicatorStats(),
+            ]);
         } catch (\Exception $e) {
             return response()->json(['message' => 'Gagal menghapus: ' . $e->getMessage()], 500);
         }
@@ -228,16 +424,19 @@ class PerformanceController extends Controller
     /**
      * Show breakdown for a teacher's performance.
      */
-    public function show($teacherId)
+    public function show(Request $request, $teacherId)
     {
-        $currentAY = AcademicYear::where('current_semester', 1)->first();
+        $ayId = $request->input('academic_year_id');
+        $currentAY = $ayId
+            ? AcademicYear::find($ayId)
+            : AcademicYear::where('current_semester', 1)->first();
+
         if (!$currentAY) {
             return response()->json(['message' => 'Tahun akademik aktif tidak ditemukan.'], 404);
         }
 
         $teacher = Teacher::select('id', 'name', 'nip', 'position')->findOrFail($teacherId);
 
-        // Optimization: Use aggregates instead of loading all models to memory
         $summary = PerformanceAssessment::where('teacher_id', $teacherId)
             ->where('academic_year_id', $currentAY->id)
             ->where('status', 'submitted')
@@ -248,11 +447,10 @@ class PerformanceController extends Controller
             ->map(function ($item) {
                 return [
                     'count' => (int) $item->count,
-                    'avg_score' => round((float) $item->avg_score, 1)
+                    'avg_score' => round((float) $item->avg_score, 1),
                 ];
             });
 
-        // Detail breakdown by indicator category - optimized join query
         $detailsByCategory = DB::table('performance_assessment_details')
             ->join('performance_assessments', 'performance_assessment_details.performance_assessment_id', '=', 'performance_assessments.id')
             ->join('performance_indicators', 'performance_assessment_details.performance_indicator_id', '=', 'performance_indicators.id')
@@ -267,7 +465,7 @@ class PerformanceController extends Controller
             'teacher' => $teacher,
             'summary' => $summary,
             'details' => $detailsByCategory,
-            'academic_year' => $currentAY->academic_year
+            'academic_year' => $currentAY->academic_year,
         ]);
     }
 
@@ -278,7 +476,7 @@ class PerformanceController extends Controller
     {
         $currentAY = AcademicYear::where('current_semester', 1)->first();
         $filename = 'Peringkat_Kinerja_Guru_' . str_replace('/', '-', $currentAY->academic_year ?? 'Report') . '.xlsx';
-        
+
         return Excel::download(new PerformanceRankingExport(), $filename);
     }
 
@@ -288,7 +486,7 @@ class PerformanceController extends Controller
     public function exportPdf()
     {
         $currentAY = AcademicYear::where('current_semester', 1)->first();
-        
+
         $rankings = PerformanceAssessment::with('teacher')
             ->where('academic_year_id', $currentAY->id ?? 0)
             ->where('status', 'submitted')
@@ -299,7 +497,7 @@ class PerformanceController extends Controller
 
         $pdf = Pdf::loadView('admin.performance.pdf-report', compact('rankings', 'currentAY'));
         $pdf->setPaper('a4', 'portrait');
-        
+
         return $pdf->download('Laporan_Kinerja_Guru_' . time() . '.pdf');
     }
 
@@ -316,7 +514,6 @@ class PerformanceController extends Controller
         $teacher = Teacher::findOrFail($teacherId);
         $setting = Setting::first();
 
-        // Aggregate multiple assessments for this teacher in this AY
         $details = DB::table('performance_assessment_details')
             ->join('performance_assessments', 'performance_assessment_details.performance_assessment_id', '=', 'performance_assessments.id')
             ->join('performance_indicators', 'performance_assessment_details.performance_indicator_id', '=', 'performance_indicators.id')
@@ -333,12 +530,10 @@ class PerformanceController extends Controller
 
         $groupedDetails = $details->groupBy('category');
 
-        // Stats for recap
         $totalScore = $details->sum('avg_score');
         $maxScore = $details->count() * 5;
         $finalPercentage = $maxScore > 0 ? ($totalScore / $maxScore) * 100 : 0;
 
-        // Assessor info (latest assessment)
         $latestAssessment = PerformanceAssessment::where('teacher_id', $teacherId)
             ->where('academic_year_id', $currentAY->id)
             ->where('status', 'submitted')
@@ -347,16 +542,62 @@ class PerformanceController extends Controller
 
         $assessor = null;
         if ($latestAssessment) {
-            // Find assessor in users or teachers
             $assessor = \App\Models\User::find($latestAssessment->assessor_id);
         }
 
         $pdf = Pdf::loadView('admin.performance.teacher-report', compact(
-            'teacher', 'setting', 'currentAY', 'groupedDetails', 
-            'totalScore', 'maxScore', 'finalPercentage', 'assessor'
+            'teacher',
+            'setting',
+            'currentAY',
+            'groupedDetails',
+            'totalScore',
+            'maxScore',
+            'finalPercentage',
+            'assessor'
         ));
-        
+
         $pdf->setPaper('a4', 'portrait');
         return $pdf->download('PKG_' . str_replace(' ', '_', $teacher->name) . '_' . time() . '.pdf');
+    }
+
+    private function getPerformanceStats(int $academicYearId): array
+    {
+        $totalTeachers = Teacher::count();
+        $totalIndicators = PerformanceIndicator::count();
+
+        $agg = DB::query()
+            ->fromSub(
+                DB::table('performance_assessments')
+                    ->where('academic_year_id', $academicYearId)
+                    ->where('status', 'submitted')
+                    ->select('teacher_id', DB::raw('AVG(total_score) as final_score'))
+                    ->groupBy('teacher_id'),
+                'per_teacher'
+            )
+            ->selectRaw('COUNT(*) as assessed_count, AVG(final_score) as avg_score')
+            ->first();
+
+        $assessedCount = (int) ($agg->assessed_count ?? 0);
+        $avgScore = $assessedCount > 0 ? round((float) $agg->avg_score, 1) : 0;
+        $completionRate = $totalTeachers > 0 ? min(100, (int) round(($assessedCount / $totalTeachers) * 100)) : 0;
+
+        return [
+            'total_teachers' => $totalTeachers,
+            'assessed_count' => $assessedCount,
+            'avg_score' => $avgScore,
+            'completion_rate' => $completionRate,
+            'total_indicators' => $totalIndicators,
+        ];
+    }
+
+    private function getIndicatorStats(): array
+    {
+        $row = PerformanceIndicator::selectRaw('COUNT(*) as total, COUNT(DISTINCT category) as categories, AVG(weight) as avg_weight')->first();
+
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'categories' => (int) ($row->categories ?? 0),
+            'avg_weight' => ($row && $row->total > 0) ? round((float) $row->avg_weight, 1) : 0,
+        ];
     }
 }

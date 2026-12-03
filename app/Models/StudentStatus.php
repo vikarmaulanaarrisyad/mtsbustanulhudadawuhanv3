@@ -7,4 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class StudentStatus extends Model
 {
     use HasFactory;
+
+    public function students()
+    {
+        return $this->hasMany(Student::class, 'student_status_id');
+    }
 }

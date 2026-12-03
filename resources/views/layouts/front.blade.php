@@ -51,7 +51,7 @@
     <link rel="stylesheet" href="{{ asset('AdminLTE/plugins/sweetalert2/sweetalert2.min.css') }}">
 
     {{-- Unified Frontend Design System --}}
-    <link rel="stylesheet" href="{{ asset('css/frontend.css') }}?v=2.2">
+    <link rel="stylesheet" href="{{ asset('css/frontend.css') }}?v=2.3">
 
     {{-- PWA Meta Tags --}}
     <link rel="manifest" href="/manifest.json?v={{ $siteSetting->pwa_version ?? '1.0.0' }}">
@@ -93,7 +93,10 @@
                     </span>
                 </div>
 
-                <div class="d-flex align-items-center" style="gap: 14px;">
+                <div class="d-flex align-items-center" style="gap: 10px;">
+                    <a href="{{ route('verify.index') }}" class="topbar-pill-link" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #ffffff !important;">
+                        <i class="fas fa-shield-alt"></i> Verifikasi Dokumen
+                    </a>
                     <a href="{{ route('front.ppdb_monitoring') }}" class="topbar-pill-link">
                         <i class="fas fa-chart-line"></i> Monitoring PPDB
                     </a>
@@ -163,6 +166,12 @@
 
                     @include('layouts.partials.frontend-menu', ['menus' => $menus])
 
+                    <li class="nav-item {{ request()->routeIs('front.teachers*') ? 'active' : '' }}">
+                        <a class="nav-link" href="{{ route('front.teachers') }}">
+                            <span><i class="fas fa-chalkboard-teacher d-lg-none mr-2 text-muted"></i>Guru & Staf</span>
+                        </a>
+                    </li>
+
                     <li class="nav-item {{ request()->routeIs('public.graduation*') ? 'active' : '' }}">
                         <a class="nav-link" href="{{ route('public.graduation') }}">
                             <span><i class="fas fa-graduation-cap d-lg-none mr-2 text-muted"></i>Cek Kelulusan</span>
@@ -230,8 +239,9 @@
                     <ul class="footer-links">
                         <li><a href="{{ url('/') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Beranda</a></li>
                         <li><a href="{{ route('front.berita') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Berita Sekolah</a></li>
+                        <li><a href="{{ route('front.teachers') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Guru & Staf</a></li>
                         <li><a href="{{ route('front.achievements') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Prestasi Siswa</a></li>
-                        <li><a href="{{ url('/#galeri') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Galeri & Profil</a></li>
+                        <li><a href="{{ route('front.gallery') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Galeri Kegiatan</a></li>
                         <li><a href="{{ url('/#agenda') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Agenda Madrasah</a></li>
                     </ul>
                 </div>
@@ -244,6 +254,7 @@
                         <li><a href="{{ route('front.ppdb_check') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Cek Status PPDB</a></li>
                         <li><a href="{{ route('front.ppdb_monitoring') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Monitoring Seleksi</a></li>
                         <li><a href="{{ route('public.graduation') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Cek Kelulusan & SKL</a></li>
+                        <li><a href="{{ route('verify.index') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Verifikasi Dokumen</a></li>
                         <li><a href="{{ url('/login') }}"><i class="fas fa-chevron-right" style="font-size: 0.65rem;"></i> Portal Guru & Siswa</a></li>
                     </ul>
                 </div>

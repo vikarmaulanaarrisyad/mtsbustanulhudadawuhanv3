@@ -4,223 +4,189 @@
 @section('subtitle', 'Akademik')
 
 @section('content')
-<!-- PREMIUM HEADER BANNER -->
-<div class="row">
-    <div class="col-12">
-        <div class="card shadow-lg border-0 mb-4 bg-gradient-primary overflow-hidden position-relative" style="border-radius: 15px;">
-            <div class="card-body p-4 position-relative" style="z-index: 1;">
-                <div class="row align-items-center">
-                    <div class="col-md-8 text-white">
-                        <h2 class="font-weight-bold mb-1">
-                            <i class="fas fa-user-friends mr-2 animate__animated animate__fadeInLeft"></i> 
-                            Manajemen Data Siswa
-                        </h2>
-                        <p class="mb-0 opacity-8 text-lg font-weight-light">
-                            Pusat pengelolaan data profil siswa, filter akademik, dan ekspor data administratif.
-                        </p>
-                    </div>
-                    <div class="col-md-4 text-right d-none d-md-block">
-                        <i class="fas fa-id-card fa-8x opacity-2 shadow-icon"></i>
-                    </div>
-                </div>
+<div class="adm-hero-banner mb-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between" style="gap: 1rem;">
+        <div>
+            <div class="adm-hero-pill">
+                <i class="fas fa-user-friends"></i> Data Induk Peserta Didik &bull; Server-Side
             </div>
-            <div class="bg-circle-1"></div>
-            <div class="bg-circle-2"></div>
+            <h1 class="adm-hero-title">Manajemen Data Siswa</h1>
+            <p class="adm-hero-sub">
+                Kelola biodata lengkap peserta didik, rombongan belajar, kartu NISN, dan ekspor-impor massal secara cepat.
+            </p>
         </div>
-    </div>
-</div>
-
-<!-- PREMIUM STATISTICS WIDGETS -->
-<div class="row mb-4 animate__animated animate__fadeInUp">
-    <div class="col-md-3 col-6">
-        <div class="card border-0 shadow-sm premium-card info-card" style="border-left: 5px solid #17a2b8 !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <p class="text-xs font-weight-bold text-muted text-uppercase mb-1">Siswa Lulus (Alumni)</p>
-                        <h3 class="font-weight-bold mb-0 text-info">{{ $alumniCount }}</h3>
-                    </div>
-                    <div class="icon-shape bg-soft-info rounded-circle"><i class="fas fa-user-graduate text-info"></i></div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 col-6">
-        <div class="card border-0 shadow-sm premium-card info-card" style="border-left: 5px solid #28a745 !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <p class="text-xs font-weight-bold text-muted text-uppercase mb-1">Siswa Aktif</p>
-                        <h3 class="font-weight-bold mb-0 text-success">{{ $activeStudents }}</h3>
-                    </div>
-                    <div class="icon-shape bg-soft-success rounded-circle"><i class="fas fa-user-check text-success"></i></div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 col-6">
-        <div class="card border-0 shadow-sm premium-card info-card" style="border-left: 5px solid #007bff !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <p class="text-xs font-weight-bold text-muted text-uppercase mb-1">Laki-laki</p>
-                        <h3 class="font-weight-bold mb-0 text-primary">{{ $male }}</h3>
-                    </div>
-                    <div class="icon-shape bg-soft-primary rounded-circle"><i class="fas fa-male text-primary text-lg"></i></div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 col-6">
-        <div class="card border-0 shadow-sm premium-card info-card" style="border-left: 5px solid #dc3545 !important;">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <p class="text-xs font-weight-bold text-muted text-uppercase mb-1">Perempuan</p>
-                        <h3 class="font-weight-bold mb-0 text-danger">{{ $female }}</h3>
-                    </div>
-                    <div class="icon-shape bg-soft-danger rounded-circle"><i class="fas fa-female text-danger text-lg"></i></div>
+        <div class="d-flex flex-wrap align-items-center" style="gap: 0.55rem;">
+            <button type="button" onclick="addForm(`{{ route('students.store') }}`)" class="adm-hero-action primary">
+                <i class="fas fa-user-plus"></i> Tambah Siswa
+            </button>
+            <div class="dropdown">
+                <button class="adm-hero-action dropdown-toggle" type="button" data-toggle="dropdown">
+                    <i class="fas fa-file-export"></i> Ekspor / Impor
+                </button>
+                <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 mt-2" style="border-radius: 12px;">
+                    <a class="dropdown-item py-2" href="#" data-toggle="modal" data-target="#importExcelModal">
+                        <i class="fas fa-file-import mr-2 text-primary"></i> Import dari Excel
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item py-2" href="javascript:void(0)" onclick="exportExcel()">
+                        <i class="fas fa-file-excel mr-2 text-success"></i> Export ke Excel
+                    </a>
+                    <a class="dropdown-item py-2" href="javascript:void(0)" onclick="exportPDF()">
+                        <i class="fas fa-file-pdf mr-2 text-danger"></i> Export ke PDF
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="row">
-    <div class="col-12">
-        <div class="card shadow-sm border-0 premium-card">
-            <div class="card-header bg-white py-4 border-bottom">
-                <div class="row align-items-center">
-                    <div class="col-md-4 mb-3 mb-md-0">
-                        <h4 class="font-weight-bold text-dark mb-1">Data Induk Siswa</h4>
-                        <div class="d-flex align-items-center">
-                            <span class="badge badge-soft-info px-2 py-1 mr-2"><i class="fas fa-filter mr-1"></i> Mode Filter Aktif</span>
-                        </div>
-                    </div>
-                    <div class="col-md-8 text-right">
-                        <div class="d-flex flex-wrap justify-content-end" style="gap:10px;">
-                            <button onclick="addForm(`{{ route('students.store') }}`)" class="btn btn-info shadow-sm font-weight-bold px-3 btn-premium">
-                                <i class="fas fa-user-plus mr-1"></i> TAMBAH SISWA
-                            </button>
-                            <div class="dropdown">
-                                <button class="btn btn-success dropdown-toggle shadow-sm font-weight-bold px-3 btn-premium" type="button" data-toggle="dropdown">
-                                    <i class="fas fa-file-export mr-1"></i> EKSPOR / IMPOR
-                                </button>
-                                <div class="dropdown-menu dropdown-menu-right shadow-lg border-0" style="border-radius:12px;">
-                                    <a class="dropdown-item py-2" href="#" data-toggle="modal" data-target="#importExcelModal"><i class="fas fa-file-import mr-2 text-primary"></i> Import dari Excel</a>
-                                    <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item py-2" href="javascript:void(0)" onclick="exportExcel()"><i class="fas fa-file-excel mr-2 text-success"></i> Export ke Excel</a>
-                                    <a class="dropdown-item py-2" href="javascript:void(0)" onclick="exportPDF()"><i class="fas fa-file-pdf mr-2 text-danger"></i> Export ke PDF</a>
-                                </div>
-                            </div>
-                            <button onclick="deleteSelected()" class="btn btn-outline-danger shadow-sm font-weight-bold px-3 btn-premium">
-                                <i class="fas fa-trash-alt mr-1"></i> HAPUS TERPILIH
-                            </button>
-                        </div>
-                    </div>
+{{-- EXECUTIVE KPI CARDS --}}
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 col-6 mb-3 mb-xl-0">
+        <div class="adm-kpi-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="adm-kpi-label">Siswa Aktif</div>
+                    <div class="adm-kpi-value" id="kpiActive">{{ number_format($activeStudents) }}</div>
+                    <div class="adm-kpi-sub">Terdaftar aktif</div>
                 </div>
-
-                <!-- DYNAMIC FILTERS -->
-                <div class="row mt-4 pt-3 border-top bg-light-soft rounded-pill px-3 py-2 mx-0 align-items-center">
-                    <div class="col-md-2 col-12 mb-2 mb-md-0">
-                        <select id="filter_academic_year" class="form-control form-control-sm select2-no-search">
-                            <option value="">-- Thn Pelajaran --</option>
-                            @foreach ($academicYears as $ay)
-                                <option value="{{ $ay->id }}">{{ $ay->academic_year }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-3 col-12 mb-2 mb-md-0">
-                        <select id="filter_class_group" class="form-control form-control-sm select2">
-                            <option value="">-- Semua Rombel --</option>
-                            <option value="none" style="color: #d81b60; font-weight: bold;">[!] Tanpa Rombel</option>
-                            @foreach ($classGroups as $cg)
-                                <option value="{{ $cg->id }}">{{ $cg->class_group }} {{ $cg->sub_class_group }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2 col-12 mb-2 mb-md-0">
-                        <select id="filter_status" class="form-control form-control-sm select2-no-search">
-                            <option value="">-- Status Aktif --</option>
-                            @foreach($studentStatuses as $st)
-                                <option value="{{ $st->id }}">{{ $st->student_status_name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2 col-12 mb-2 mb-md-0">
-                        <select id="filter_jk" class="form-control form-control-sm select2-no-search">
-                            <option value="">-- Jenis Kelamin --</option>
-                            <option value="L">Laki-laki</option>
-                            <option value="P">Perempuan</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3 col-12">
-                        <div class="d-flex" style="gap:5px;">
-                            <button onclick="applyFilter()" class="btn btn-primary btn-sm flex-fill font-weight-bold rounded-pill shadow-xs">FILTER</button>
-                            <button onclick="resetFilter()" class="btn btn-light btn-sm flex-fill font-weight-bold rounded-pill border">RESET</button>
-                        </div>
-                    </div>
+                <div class="adm-kpi-icon emerald">
+                    <i class="fas fa-user-check"></i>
                 </div>
             </div>
-
-            <div class="card-body p-4">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="studentTable" style="width:100%">
-                        <thead class="bg-light-primary text-uppercase">
-                            <tr>
-                                <th width="50px" class="text-center py-3">
-                                    <div class="custom-control custom-checkbox">
-                                        <input type="checkbox" class="custom-control-input" id="select-all">
-                                        <label class="custom-control-label" for="select-all"></label>
-                                    </div>
-                                </th>
-                                <th width="200px">Siswa</th>
-                                <th>Detail Identitas</th>
-                                <th>Rombel & TA</th>
-                                <th>CBT Sched</th>
-                                <th width="100px" class="text-center">Status</th>
-                                <th width="120px" class="text-center">AKSI</th>
-                            </tr>
-                        </thead>
-                    </table>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-6 mb-3 mb-xl-0">
+        <div class="adm-kpi-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="adm-kpi-label">Laki-laki</div>
+                    <div class="adm-kpi-value" id="kpiMale">{{ number_format($male) }}</div>
+                    <div class="adm-kpi-sub">Siswa aktif putra</div>
+                </div>
+                <div class="adm-kpi-icon blue">
+                    <i class="fas fa-mars"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-6">
+        <div class="adm-kpi-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="adm-kpi-label">Perempuan</div>
+                    <div class="adm-kpi-value" id="kpiFemale">{{ number_format($female) }}</div>
+                    <div class="adm-kpi-sub">Siswa aktif putri</div>
+                </div>
+                <div class="adm-kpi-icon rose">
+                    <i class="fas fa-venus"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-6">
+        <div class="adm-kpi-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="adm-kpi-label">Lulus (Alumni)</div>
+                    <div class="adm-kpi-value" id="kpiAlumni">{{ number_format($alumniCount) }}</div>
+                    <div class="adm-kpi-sub">Total lulusan tercatat</div>
+                </div>
+                <div class="adm-kpi-icon amber">
+                    <i class="fas fa-user-graduate"></i>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<style>
-    /* Premium Design System */
-    .bg-gradient-primary { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important; }
-    .bg-soft-info { background: #e0f7fa; }
-    .bg-soft-success { background: #e8f5e9; }
-    .bg-soft-primary { background: #e3f2fd; }
-    .bg-soft-danger { background: #ffebee; }
-    .bg-light-soft { background: #f8f9fa; }
-    .opacity-8 { opacity: 0.8; }
-    .opacity-2 { opacity: 0.2; }
-    .shadow-icon { filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2)); }
-    .bg-circle-1, .bg-circle-2 { position: absolute; background: rgba(255,255,255,0.1); border-radius: 50%; z-index: 0; }
-    .bg-circle-1 { width: 300px; height: 300px; top: -100px; right: -50px; }
-    .bg-circle-2 { width: 150px; height: 150px; bottom: -50px; left: 10%; }
+{{-- MAIN DATA PANEL --}}
+<div class="adm-panel">
+    <div class="adm-panel-header">
+        <div>
+            <h5 class="adm-panel-title">Direktori Data Induk Siswa</h5>
+            <p class="adm-panel-sub">Pencarian mendukung Nama Lengkap, NIS, dan NISN dengan paginasi server-side</p>
+        </div>
+        <div class="d-flex align-items-center flex-wrap" style="gap: 0.5rem;">
+            <span class="badge badge-soft-slate d-none" id="selectedCounterBadge">0 dipilih</span>
+            <button type="button" onclick="deleteSelected()" class="btn btn-sm btn-outline-danger font-weight-bold" style="border-radius: 10px;">
+                <i class="fas fa-trash-alt mr-1"></i> Hapus Terpilih
+            </button>
+        </div>
+    </div>
 
-    .premium-card { border-radius: 15px; overflow: hidden; }
-    .icon-shape { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
-    
-    /* Table Enhancements */
-    #studentTable { border-collapse: separate; border-spacing: 0 10px; padding: 0 15px; }
-    #studentTable tbody tr { background: #fff; transition: all 0.2s ease; border-radius: 12px; }
-    #studentTable tbody tr:hover { transform: scale(1.005); box-shadow: 0 5px 15px rgba(0,0,0,0.05); background: #f8faff; }
-    #studentTable td { border: none; padding: 1.25rem 0.75rem; vertical-align: middle; }
-    #studentTable td:first-child { border-radius: 12px 0 0 12px; }
-    #studentTable td:last-child { border-radius: 0 12px 12px 0; }
-    .bg-light-primary { background: #f1f7ff; color: #0056b3; font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; }
+    <div class="adm-filter-strip">
+        <div class="row align-items-end">
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-2 mb-lg-0">
+                <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Tahun Pelajaran</label>
+                <select id="filter_academic_year" class="form-control form-control-sm select2-no-search">
+                    <option value="">Semua TA</option>
+                    @foreach ($academicYears as $ay)
+                        <option value="{{ $ay->id }}">{{ $ay->academic_year }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-2 mb-lg-0">
+                <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Rombel / Kelas</label>
+                <select id="filter_class_group" class="form-control form-control-sm select2">
+                    <option value="">Semua Rombel</option>
+                    <option value="none">[!] Belum Ada Rombel</option>
+                    @foreach ($classGroups as $cg)
+                        <option value="{{ $cg->id }}">{{ $cg->class_group }} {{ $cg->sub_class_group }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-2 mb-lg-0">
+                <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Status Siswa</label>
+                <select id="filter_status" class="form-control form-control-sm select2-no-search">
+                    <option value="">Aktif (Default)</option>
+                    <option value="all">Semua Status</option>
+                    @foreach($studentStatuses as $st)
+                        <option value="{{ $st->id }}">{{ $st->student_status_name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-6 col-sm-6 mb-2 mb-lg-0">
+                <label class="text-xs font-weight-bold text-uppercase text-muted mb-1 d-block">Jenis Kelamin</label>
+                <select id="filter_jk" class="form-control form-control-sm select2-no-search">
+                    <option value="">Semua Gender</option>
+                    <option value="L">Laki-laki</option>
+                    <option value="P">Perempuan</option>
+                </select>
+            </div>
+            <div class="col-lg-3 col-md-6 col-12">
+                <div class="d-flex" style="gap: 0.45rem;">
+                    <button type="button" onclick="applyFilter()" class="btn btn-adm-primary btn-sm flex-fill">
+                        <i class="fas fa-filter mr-1"></i> Terapkan
+                    </button>
+                    <button type="button" onclick="resetFilter()" class="btn btn-adm-outline btn-sm flex-fill">
+                        <i class="fas fa-undo mr-1"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    .btn-premium { border-radius: 10px; transition: all 0.3s ease; }
-    .btn-premium:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .shadow-xs { box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-    .badge-soft-info { background: #e0f7fa; color: #00838f; border: 1px solid #b2ebf2; }
-</style>
+    <div class="adm-panel-body">
+        <div class="table-responsive">
+            <table class="table table-modern mb-0" id="studentTable" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th width="42" class="text-center">
+                            <input type="checkbox" id="select-all" aria-label="Pilih semua siswa">
+                        </th>
+                        <th width="260">Peserta Didik</th>
+                        <th width="180">NISN &amp; Gender</th>
+                        <th width="160">Rombel &amp; TA</th>
+                        <th width="130">Jadwal CBT</th>
+                        <th width="110" class="text-center">Status</th>
+                        <th width="150" class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
 
 @include('admin.academic.students.form')
 @include('admin.academic.students.detail')
@@ -231,17 +197,46 @@
 @include('includes.select2')
 
 @push('scripts')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
 <script>
     let table;
-    let modal = '#modal-form';
-    let modalDetail = '#modal-detail';
-    let button = '#submitBtn';
+    const modal = '#modal-form';
+    const modalDetail = '#modal-detail';
+    const button = '#submitBtn';
+
+    function updateSelectedCounter() {
+        const count = $('.select-row:checked').length;
+        const $badge = $('#selectedCounterBadge');
+        if (count > 0) {
+            $badge.text(count + ' dipilih').removeClass('d-none');
+        } else {
+            $badge.addClass('d-none');
+        }
+    }
 
     $(function() {
         table = $('#studentTable').DataTable({
-            processing: true, serverSide: true, autoWidth: false, responsive: true,
-            language: { searchPlaceholder: "Cari nama atau NIS...", search: "" },
+            processing: true,
+            serverSide: true,
+            deferRender: true,
+            searchDelay: 450,
+            autoWidth: false,
+            pageLength: 25,
+            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+            order: [[1, 'asc']],
+            language: {
+                search: '',
+                searchPlaceholder: 'Cari nama, NIS, atau NISN...',
+                lengthMenu: 'Tampilkan _MENU_ data',
+                info: 'Menampilkan _START_–_END_ dari _TOTAL_ siswa',
+                infoEmpty: 'Tidak ada data siswa',
+                infoFiltered: '(difilter dari _MAX_ total siswa)',
+                zeroRecords: 'Data siswa tidak ditemukan',
+                processing: '<span class="text-muted"><i class="fas fa-spinner fa-spin mr-1"></i> Memuat data...</span>',
+                paginate: {
+                    previous: '&laquo;',
+                    next: '&raquo;'
+                }
+            },
             ajax: {
                 url: '{{ route("students.data") }}',
                 data: function(d) {
@@ -252,37 +247,50 @@
                 }
             },
             columns: [
-                { data: 'select_checkbox', orderable: false, searchable: false, className: 'text-center' },
-                { 
-                    data: 'nis',
-                    render: function(data, type, row) {
-                        return '<div class="d-flex flex-column"><span class="font-weight-bold text-dark mb-1">' + row.nama_lengkap + '</span><span class="text-xs text-muted">NIS: ' + data + '</span></div>';
-                    }
-                },
-                { 
-                    data: 'nisn',
-                    render: function(data, type, row) {
-                        let jk = row.jk_badge;
-                        return '<div class="d-flex flex-column align-items-start"><span class="text-sm mb-1 text-muted">NISN: ' + (data || '-') + '</span>' + jk + '</div>';
-                    }
-                },
-                { data: 'kelas' },
-                { 
-                    data: 'cbt_session',
-                    render: function(data, type, row) {
-                        return '<div class="d-flex flex-column"><span class="badge badge-soft-primary mb-1">G' + (row.cbt_wave || 1) + '</span><span class="badge badge-soft-info">Sesi ' + (data || 1) + '</span></div>';
-                    }
-                },
-                { data: 'status', className: 'text-center' },
-                { data: 'action', orderable: false, searchable: false, className: 'text-center' },
-            ]
+                { data: 'select_checkbox', name: 'id', orderable: false, searchable: false, className: 'text-center' },
+                { data: 'student_info', name: 'nama_lengkap' },
+                { data: 'identity_info', name: 'nisn', orderable: false, searchable: false },
+                { data: 'kelas', name: 'student_class_group_id', orderable: false, searchable: false },
+                { data: 'cbt_info', name: 'cbt_session', orderable: false, searchable: false },
+                { data: 'status', name: 'student_status_id', orderable: false, searchable: false, className: 'text-center' },
+                { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
+            ],
+            drawCallback: function() {
+                $('#select-all').prop('checked', false);
+                updateSelectedCounter();
+            }
         });
 
-        $('#select-all').on('change', function() { $('.select-row').prop('checked', this.checked); });
+        table.on('xhr.dt', function(e, settings, json) {
+            if (json && json.stats) {
+                $('#kpiActive').text(Number(json.stats.active || 0).toLocaleString('id-ID'));
+                $('#kpiMale').text(Number(json.stats.male || 0).toLocaleString('id-ID'));
+                $('#kpiFemale').text(Number(json.stats.female || 0).toLocaleString('id-ID'));
+                $('#kpiAlumni').text(Number(json.stats.alumni || 0).toLocaleString('id-ID'));
+            }
+        });
+
+        $('#select-all').on('change', function() {
+            $('.select-row').prop('checked', this.checked);
+            updateSelectedCounter();
+        });
+
+        $(document).on('change', '.select-row', function() {
+            const totalRows = $('.select-row').length;
+            const checkedRows = $('.select-row:checked').length;
+            $('#select-all').prop('checked', totalRows > 0 && checkedRows === totalRows);
+            updateSelectedCounter();
+        });
     });
 
-    function applyFilter() { table.ajax.reload(); }
-    function resetFilter() { $('#filter_academic_year, #filter_class_group, #filter_status, #filter_jk').val('').trigger('change.select2'); table.ajax.reload(); }
+    function applyFilter() {
+        table.ajax.reload();
+    }
+
+    function resetFilter() {
+        $('#filter_academic_year, #filter_class_group, #filter_status, #filter_jk').val('').trigger('change.select2');
+        table.ajax.reload();
+    }
 
     function addForm(url, title = 'Tambah Siswa Baru') {
         $(modal).modal('show');
@@ -290,32 +298,39 @@
         $(`${modal} form`).attr('action', url);
         $(`${modal} [name=_method]`).val('post');
         resetForm(`${modal} form`);
+        $(button).prop('disabled', false);
         $(`${modal} .nav-link:first`).tab('show');
     }
 
     function editForm(url, title = 'Edit Data Siswa') {
-        Swal.fire({ title: "Memuat...", didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: 'Memuat data...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         $.get(url).done(response => {
-            Swal.close(); $(modal).modal('show');
+            Swal.close();
+            $(modal).modal('show');
             $(`${modal} .modal-title`).text(title);
             $(`${modal} form`).attr('action', url);
             $(`${modal} [name=_method]`).val('put');
             resetForm(`${modal} form`);
-            let d = response.data;
+            $(button).prop('disabled', false);
+            const d = response.data;
             loopForm(d);
             if (d.profile) loopForm(d.profile);
             if (d.parents) loopForm(d.parents);
             $('#is_active').prop('checked', d.is_active);
             $(`${modal} .nav-link:first`).tab('show');
-        }).fail(() => { Swal.close(); Swal.fire({ icon: 'error', title: 'Gagal', text: 'Gagal memuat data.' }); });
+        }).fail(() => {
+            Swal.close();
+            Swal.fire({ icon: 'error', title: 'Gagal', text: 'Gagal memuat data siswa.' });
+        });
     }
 
     function showDetail(id) {
-        Swal.fire({ title: "Memuat...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: 'Memuat detail...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         $.get(`{{ url('/academic/students') }}/${id}`).done(response => {
-            Swal.close(); let d = response.data;
-            $('#det_nama').text(d.nama_lengkap);
-            $('#det_nis').text(d.nis);
+            Swal.close();
+            const d = response.data;
+            $('#det_nama').text(d.nama_lengkap || '-');
+            $('#det_nis').text(d.nis || '-');
             $('#det_nisn').text(d.nisn || '-');
             $('#det_nik').text(d.nik || '-');
             $('#det_jk').text(d.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan');
@@ -330,60 +345,122 @@
                 $('#det_no_hp').text(d.profile.no_hp || '-');
                 $('#det_email').text(d.profile.email || '-');
                 $('#det_foto').attr('src', d.profile.foto ? '/storage/' + d.profile.foto : '').toggle(!!d.profile.foto);
+            } else {
+                $('#det_alamat, #det_no_hp, #det_email').text('-');
+                $('#det_foto').hide();
             }
             if (d.parents) {
                 $('#det_ayah').text(d.parents.father_name || '-');
                 $('#det_ibu').text(d.parents.mother_name || '-');
+            } else {
+                $('#det_ayah, #det_ibu').text('-');
             }
             $('#btn-print-nisn').attr('onclick', `printCard(${id})`);
             $(modalDetail).modal('show');
-        }).fail(() => { Swal.close(); Swal.fire({ icon: 'error', title: 'Gagal', text: 'Gagal memuat detail.' }); });
+        }).fail(() => {
+            Swal.close();
+            Swal.fire({ icon: 'error', title: 'Gagal', text: 'Gagal memuat detail siswa.' });
+        });
     }
 
     function submitForm(originalForm) {
         $(button).prop('disabled', true);
         Swal.fire({ title: 'Memproses...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         $.ajax({
-            url: $(originalForm).attr('action'), type: 'POST',
-            data: new FormData(originalForm), dataType: 'JSON', contentType: false, cache: false, processData: false,
+            url: $(originalForm).attr('action'),
+            type: 'POST',
+            data: new FormData(originalForm),
+            dataType: 'JSON',
+            contentType: false,
+            cache: false,
+            processData: false,
             success: function(res) {
-                Swal.close(); $(modal).modal('hide');
-                Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 3000, showConfirmButton: false });
-                table.ajax.reload();
+                Swal.close();
+                $(button).prop('disabled', false);
+                $(modal).modal('hide');
+                Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 2500, showConfirmButton: false });
+                table.ajax.reload(null, false);
             },
             error: function(xhr) {
-                Swal.close(); $(button).prop('disabled', false);
-                Swal.fire({ icon: 'error', title: 'Gagal', text: xhr.responseJSON?.message || 'Error' });
+                Swal.close();
+                $(button).prop('disabled', false);
+                Swal.fire({ icon: 'error', title: 'Gagal', text: xhr.responseJSON?.message || 'Terjadi kesalahan saat menyimpan data.' });
             }
         });
     }
 
     function deleteData(url, name) {
-        Swal.fire({ title: 'Hapus Data?', text: 'Yakin ingin menghapus ' + name + '?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Iya, Hapus!' })
-        .then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({ type: "DELETE", url: url, success: (res) => { Swal.fire({ icon: 'success', title: 'Dihapus', text: res.message }); table.ajax.reload(); } });
-            }
+        Swal.fire({
+            title: 'Hapus Data Siswa?',
+            text: 'Yakin ingin menghapus data ' + name + '?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+            $.ajax({
+                type: 'DELETE',
+                url: url,
+                success: (res) => {
+                    Swal.fire({ icon: 'success', title: 'Terhapus', text: res.message, timer: 2000, showConfirmButton: false });
+                    table.ajax.reload(null, false);
+                },
+                error: (xhr) => {
+                    Swal.fire({ icon: 'error', title: 'Gagal', text: xhr.responseJSON?.message || 'Gagal menghapus data.' });
+                }
+            });
         });
     }
 
     function deleteSelected() {
-        let ids = []; $('.select-row:checked').each(function() { ids.push($(this).val()); });
-        if (ids.length === 0) { Swal.fire({ icon: 'warning', title: 'Pilih Data', text: 'Pilih minimal satu data.' }); return; }
-        Swal.fire({ title: 'Hapus ' + ids.length + ' Data?', text: 'Data tidak dapat dikembalikan!', icon: 'warning', showCancelButton: true, confirmButtonText: 'Iya, Hapus!' })
-        .then((result) => {
-            if (result.isConfirmed) {
-                $.post('{{ route("students.deleteSelected") }}', { ids: ids }, (res) => { 
-                    Swal.fire({ icon: 'success', title: 'Dihapus', text: res.message }); 
-                    $('#select-all').prop('checked', false); table.ajax.reload(); 
+        const ids = [];
+        $('.select-row:checked').each(function() { ids.push($(this).val()); });
+        if (ids.length === 0) {
+            Swal.fire({ icon: 'warning', title: 'Belum Ada Data Dipilih', text: 'Pilih minimal satu siswa terlebih dahulu.' });
+            return;
+        }
+        Swal.fire({
+            title: 'Hapus ' + ids.length + ' Siswa Terpilih?',
+            text: 'Data yang dihapus akan dipindahkan ke arsip terhapus.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Hapus Semua!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+            $.post('{{ route("students.deleteSelected") }}', { ids: ids })
+                .done((res) => {
+                    Swal.fire({ icon: 'success', title: 'Terhapus', text: res.message, timer: 2000, showConfirmButton: false });
+                    $('#select-all').prop('checked', false);
+                    table.ajax.reload(null, false);
+                })
+                .fail((xhr) => {
+                    Swal.fire({ icon: 'error', title: 'Gagal', text: xhr.responseJSON?.message || 'Gagal menghapus data terpilih.' });
                 });
-            }
         });
     }
 
-    function exportExcel() { window.open('{{ route("students.export_excel") }}?' + $.param({academic_year_id: $('#filter_academic_year').val(), class_group_id: $('#filter_class_group').val(), jenis_kelamin: $('#filter_jk').val()}), '_blank'); }
-    function exportPDF() { window.open('{{ route("students.export_pdf") }}?' + $.param({academic_year_id: $('#filter_academic_year').val(), class_group_id: $('#filter_class_group').val(), jenis_kelamin: $('#filter_jk').val()}), '_blank'); }
-    
+    function exportExcel() {
+        window.open('{{ route("students.export_excel") }}?' + $.param({
+            academic_year_id: $('#filter_academic_year').val(),
+            class_group_id: $('#filter_class_group').val(),
+            jenis_kelamin: $('#filter_jk').val()
+        }), '_blank');
+    }
+
+    function exportPDF() {
+        window.open('{{ route("students.export_pdf") }}?' + $.param({
+            academic_year_id: $('#filter_academic_year').val(),
+            class_group_id: $('#filter_class_group').val(),
+            jenis_kelamin: $('#filter_jk').val()
+        }), '_blank');
+    }
+
     function printCard(id) {
         window.open(`{{ url('/academic/students') }}/${id}/card-pdf`, '_blank');
     }
